@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+import pytest
+import yaml
+
+from filierai_hub.cli import main
+from filierai_hub.data import versions
+
+
+def test_version(capsys):
+    assert main(["version"]) == 0
+    v = versions()
+    assert capsys.readouterr().out.strip() == (
+        f"hub {v.hub}, contract {v.contract}, principles {v.principles}, taxonomy {v.taxonomy}"
+    )
+
+
+def test_selfcheck_passes(capsys):
+    assert main(["selfcheck"]) == 0
+
+
+def test_check_plugin_passes_with_capabilities_not_run(plugin, capsys):
+    root = plugin()
+    assert main(["check", "plugin", "--root", str(root), "--format", "yaml"]) == 0
+    block = yaml.safe_load(capsys.readouterr().out)
+    assert block["findings"] == []
+    assert block["not_run"] == [f"CONF-C{i}" for i in range(1, 8)]
+
+
+def test_check_plugin_fails_with_findings_block(plugin, capsys):
+    root = plugin()
+    (root / "PRINCIPLES.md").unlink()
+    assert main(["check", "plugin", "--root", str(root), "--format", "yaml"]) == 1
+    block = yaml.safe_load(capsys.readouterr().out)
+    [finding] = block["findings"]
+    assert finding["rule"] == "CONF-P1" and finding["source"] == "check" and finding["severity"] == "high"
+    assert block["verdict"] == {"high": 1, "medium": 0, "low": 0}
+
+
+def test_check_empty_plugin_passes(plugin):
+    assert main(["check", "plugin", "--root", str(plugin("empty"))]) == 0
+
+
+def test_taxonomy_copy_round_trip(tmp_path):
+    assert main(["generate", "taxonomy", "--out", str(tmp_path / "tax")]) == 0
+    assert main(["check", "taxonomy-copy", "--root", str(tmp_path), "--path", "tax"]) == 0
+
+
+def test_generate_taxonomy_refuses_foreign_folder(tmp_path):
+    (tmp_path / "keep.txt").write_text("x")
+    assert main(["generate", "taxonomy", "--out", str(tmp_path)]) == 2
+
+
+@pytest.mark.parametrize("bad", ["/abs/path", "../outside"])
+def test_paths_must_stay_inside_root(plugin, bad):
+    with pytest.raises(SystemExit) as exc:
+        main(["check", "plugin", "--root", str(plugin()), "--principles-path", bad])
+    assert exc.value.code == 2
+
+
+def test_missing_root_is_a_usage_error(tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        main(["check", "plugin", "--root", str(tmp_path / "missing")])
+    assert exc.value.code == 2
