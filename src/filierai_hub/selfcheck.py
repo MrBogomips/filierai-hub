@@ -21,15 +21,17 @@ SCENARIO_SECTIONS = (
 )
 
 
-def _scenario_errors() -> list[str]:
+def _scenario_errors(known: set[str]) -> list[str]:
     errors: list[str] = []
     ids = set()
+    docs = []
     for path in sorted((spec_dir() / "scenarios").glob("*.md")):
         try:
             doc = parse(path)
-        except FrontMatterError as exc:
-            errors.append(str(exc))
+        except (FrontMatterError, UnicodeDecodeError) as exc:
+            errors.append(f"{path.name}: {exc}")
             continue
+        docs.append(doc)
         errors += [f"{path.name}: {e}" for e in schema_errors(doc.header, SCENARIO_SCHEMA)]
         if doc.header.get("id") != path.stem:
             errors.append(f"{path.name}: file name differs from id {doc.header.get('id')!r}")
@@ -37,14 +39,13 @@ def _scenario_errors() -> list[str]:
         headings = [line[3:].strip() for line in doc.body.splitlines() if line.startswith("## ")]
         if headings != list(SCENARIO_SECTIONS):
             errors.append(f"{path.name}: sections must be, in order: {', '.join(SCENARIO_SECTIONS)}")
-        known = taxonomy.node_ids()
         for node in (doc.header.get("taxonomy") or {}):
             if node not in known:
                 errors.append(f"{path.name}: unknown taxonomy node {node!r}")
-    for path in sorted((spec_dir() / "scenarios").glob("*.md")):
-        for dep in (parse(path).header.get("depends_on") or []):
+    for doc in docs:
+        for dep in (doc.header.get("depends_on") or []):
             if dep not in ids:
-                errors.append(f"{path.name}: depends_on {dep!r} is not a scenario")
+                errors.append(f"{doc.path.name}: depends_on {dep!r} is not a scenario")
     return errors
 
 
@@ -78,9 +79,13 @@ def _version_errors() -> list[str]:
 
 def run(fix: bool = False) -> list[str]:
     """Return the list of problems; with `fix`, regenerate the node tables first."""
+    source_errors = taxonomy.validate_source()
+    if source_errors:
+        # Tables and scenario links depend on a valid taxonomy: report the source first.
+        return source_errors + _version_errors()
     if fix:
-        if data_root() / "spec" != spec_dir() or not (data_root() / "pyproject.toml").is_file():
+        if not (data_root() / "pyproject.toml").is_file():
             return ["--fix needs a source checkout of the hub"]
         readme = normalize(read_text(_readme_path()))
         _readme_path().write_text(taxonomy.readme_with_tables(readme), encoding="utf-8", newline="\n")
-    return taxonomy.validate_source() + _scenario_errors() + _tables_errors() + _version_errors()
+    return _scenario_errors(taxonomy.node_ids()) + _tables_errors() + _version_errors()

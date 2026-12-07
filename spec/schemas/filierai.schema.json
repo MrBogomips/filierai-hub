@@ -20,7 +20,7 @@
     },
     "skills": {
       "description": "One entry per skill, keyed by the skill's folder name. May be empty.",
-      "type": "object",
+      "type": ["object", "null"],
       "propertyNames": {"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
       "additionalProperties": {"$ref": "#/$defs/skill"}
     },

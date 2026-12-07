@@ -37,26 +37,32 @@ runs:
         python-version: ${{ inputs.python-version }}
         update-environment: false
 
-    - name: Install filierai-hub from this action's release
+    - id: install
+      name: Install filierai-hub from this action's release
       shell: bash
       env:
         BASE_PYTHON: ${{ steps.python.outputs.python-path }}
       run: |
-        venv="$RUNNER_TEMP/filierai-hub-venv"
+        venv="$(mktemp -d "$RUNNER_TEMP/filierai-hub-XXXXXX")/venv"
         "$BASE_PYTHON" -m venv "$venv"
         if [ -x "$venv/bin/python" ]; then py="$venv/bin/python"; else py="$venv/Scripts/python.exe"; fi
         "$py" -m pip install --quiet "$GITHUB_ACTION_PATH"
-        echo "FILIERAI_HUB_PYTHON=$py" >> "$GITHUB_ENV"
+        echo "python=$py" >> "$GITHUB_OUTPUT"
 
     - name: Run the conformance checks
       shell: bash
       env:
+        HUB_PYTHON: ${{ steps.install.outputs.python }}
         MODE: ${{ inputs.mode }}
+        ROOT_INPUT: ${{ inputs.root }}
         ROOT: ${{ github.workspace }}/${{ inputs.root }}
         PRINCIPLES_PATH: ${{ inputs.principles-path }}
         TAXONOMY_PATH: ${{ inputs.taxonomy-path }}
       run: |
-        hub() { "$FILIERAI_HUB_PYTHON" -m filierai_hub.cli "$@"; }
+        hub() { "$HUB_PYTHON" -m filierai_hub.cli "$@"; }
+        case "$ROOT_INPUT" in
+          /*|*..*) echo "::error::root must be a path relative to the workspace, without '..'"; exit 2 ;;
+        esac
         case "$MODE" in
           plugin)
             hub check plugin --root "$ROOT" --principles-path "$PRINCIPLES_PATH"

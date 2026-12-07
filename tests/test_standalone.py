@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from conftest import statuses
 from filierai_hub import standalone
 from filierai_hub.report import Status
@@ -51,3 +53,48 @@ def test_binary_and_git_files_are_skipped(plugin):
     (root / ".git").mkdir()
     (root / ".git" / "config").write_text("filierai\n")
     assert statuses(standalone.check(root, "PRINCIPLES.md"), "CONF-S2") == {Status.PASS}
+
+
+@pytest.mark.parametrize(
+    "name,data",
+    [
+        ("notes-utf16.txt", "Bridge to FilierAI\n".encode("utf-16")),
+        ("notes-cp1252.txt", "Caf\xe9 bridge to filierai\n".encode("cp1252")),
+    ],
+)
+def test_other_text_encodings_are_read(plugin, name, data):
+    root = plugin()
+    (root / name).write_bytes(data)
+    assert statuses(standalone.check(root, "PRINCIPLES.md"), "CONF-S2") == {Status.FAIL}
+
+
+def test_path_names_are_checked(plugin):
+    root = plugin()
+    folder = root / "docs" / "filierai-bridge"
+    folder.mkdir(parents=True)
+    (folder / "notes.md").write_text("nothing here\n")
+    wheres = {r.where for r in standalone.check(root, "PRINCIPLES.md") if r.status is Status.FAIL}
+    assert "docs/filierai-bridge/notes.md" in wheres
+
+
+def test_symlink_to_consumer_name_fails(plugin):
+    root = plugin()
+    try:
+        (root / "linked.md").symlink_to("filierai-notes.md")
+    except OSError:
+        pytest.skip("symbolic links not available")
+    assert statuses(standalone.check(root, "PRINCIPLES.md"), "CONF-S2") == {Status.FAIL}
+
+
+def test_oversized_file_is_reported_not_run(plugin, monkeypatch):
+    root = plugin()
+    monkeypatch.setattr(standalone, "MAX_BYTES", 10)
+    (root / "big.md").write_text("x" * 20 + "\n")
+    assert Status.NOT_RUN in statuses(standalone.check(root, "PRINCIPLES.md"), "CONF-S2")
+
+
+@pytest.mark.parametrize("text", ["filierai-hub-bridge", "FilierAI-Hub_extra", "filierai.yml-backup"])
+def test_allowed_tokens_do_not_hide_longer_names(plugin, text):
+    root = plugin()
+    (root / "notes.md").write_text(f"see {text}\n")
+    assert statuses(standalone.check(root, "PRINCIPLES.md"), "CONF-S2") == {Status.FAIL}

@@ -14,10 +14,10 @@ from .textio import read_text
 CONSUMER = "filierai"
 MANIFEST = ".claude-plugin/plugin.json"
 # Tokens that contain the consumer's name but name the hub or the declaration file.
-ALLOWED_TOKENS = re.compile(r"filierai-hub|filierai\.ya?ml", re.IGNORECASE)
+ALLOWED_TOKENS = re.compile(r"filierai-hub(?![\w-])|filierai\.ya?ml(?![\w-])", re.IGNORECASE)
 CONSUMER_RE = re.compile(CONSUMER, re.IGNORECASE)
 SKIPPED_DIRS = {".git", "node_modules", ".venv", "__pycache__"}
-MAX_BYTES = 1_000_000
+MAX_BYTES = 10_000_000
 
 
 def _strings(value: Any) -> Iterator[str]:
@@ -53,23 +53,57 @@ def _files(root: Path, excluded: set[str]) -> Iterator[tuple[str, Path]]:
         for name in sorted(filenames):
             path = Path(dirpath) / name
             rel = path.relative_to(root).as_posix()
-            if rel not in excluded and not path.is_symlink():
+            if rel not in excluded:
                 yield rel, path
 
 
+def _names_consumer(text: str) -> bool:
+    return bool(CONSUMER_RE.search(ALLOWED_TOKENS.sub("", text)))
+
+
+def _decode(data: bytes) -> str | None:
+    """Decode text in UTF-8, UTF-16 with a byte order mark, or a single-byte encoding.
+
+    Returns None for binary content: NUL bytes without a UTF-16 byte order mark.
+    """
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", errors="replace")
+    if b"\x00" in data:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("latin-1")  # the consumer's name is ASCII in any single-byte encoding
+
+
 def check_names(root: Path, excluded: set[str]) -> list[Result]:
+    """Scan file paths, symbolic link targets and text contents for the consumer's name.
+
+    Files too large to read are reported as not run, never counted as clean.
+    """
     out: list[Result] = []
+    unread: list[str] = []
     for rel, path in _files(root, excluded):
+        if _names_consumer(rel):
+            out.append(failed("CONF-S2", "a file or folder name names the consumer", rel))
+        if path.is_symlink():
+            if _names_consumer(os.readlink(path)):
+                out.append(failed("CONF-S2", "a symbolic link points to a name of the consumer", rel))
+            continue  # a target inside the plugin is scanned as a file of its own
         if path.stat().st_size > MAX_BYTES:
+            unread.append(rel)
             continue
-        try:
-            text = read_text(path)
-        except UnicodeDecodeError:
+        text = _decode(path.read_bytes())
+        if text is None:
             continue  # binary file
         for number, line in enumerate(text.splitlines(), start=1):
-            if CONSUMER_RE.search(ALLOWED_TOKENS.sub("", line)):
+            if _names_consumer(line):
                 out.append(failed("CONF-S2", "the plugin names its consumer", f"{rel}:{number}"))
-    return out or [passed("CONF-S2", "no file names the consumer")]
+    if not out:
+        out.append(passed("CONF-S2", "no file read names the consumer"))
+    if unread:
+        out.append(not_run("CONF-S2", f"files over {MAX_BYTES} bytes not read: {', '.join(unread)}"))
+    return out
 
 
 def check(root: Path, principles_copy: str) -> list[Result]:

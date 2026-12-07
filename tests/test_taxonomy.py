@@ -69,7 +69,36 @@ def test_regenerating_replaces_listed_nodes_and_keeps_other_files(tmp_path: Path
     (out / "notes.txt").write_text("mine\n")
     taxonomy.write_copy(out)
     assert (out / "notes.txt").read_text() == "mine\n"
-    assert failing(taxonomy.check_copy(tmp_path, "taxonomy")) == []
+    [extra] = failing(taxonomy.check_copy(tmp_path, "taxonomy"))
+    assert extra.where == "taxonomy/notes.txt"
+
+
+def test_regenerating_deletes_only_source_nodes_listed_in_the_index(tmp_path: Path):
+    out = tmp_path / "taxonomy"
+    taxonomy.write_copy(out)
+    (out / "my-notes.md").write_text("mine\n")
+    (tmp_path / "outside.md").write_text("mine\n")
+    index = out / "index.yml"
+    index.write_text(index.read_text() + "- my-notes\n- ../outside\n- ..\\outside\n")
+    taxonomy.write_copy(out)
+    assert (out / "my-notes.md").exists()
+    assert (tmp_path / "outside.md").exists()
+
+
+def test_tampered_index_fails(tmp_path: Path):
+    taxonomy.write_copy(tmp_path / "t")
+    index = tmp_path / "t" / "index.yml"
+    data = yaml.safe_load(index.read_text())
+    data["nodes"] = ["bogus"]
+    index.write_text(yaml.safe_dump(data))
+    assert statuses(taxonomy.check_copy(tmp_path, "t"), "CONF-T1") == {Status.FAIL}
+
+
+def test_extra_file_of_any_type_fails(tmp_path: Path):
+    taxonomy.write_copy(tmp_path / "t")
+    (tmp_path / "t" / "extra.txt").write_text("x\n")
+    [result] = failing(taxonomy.check_copy(tmp_path, "t"))
+    assert result.where == "t/extra.txt"
 
 
 def test_generate_refuses_a_foreign_folder(tmp_path: Path):

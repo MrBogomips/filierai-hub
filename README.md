@@ -46,7 +46,7 @@ decisions_register: data-modeling
 Generate the principles copy from the hub release you pin, and commit it:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0-rc.1 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0 \
   filierai-hub generate principles --out PRINCIPLES.md
 ```
 
@@ -54,7 +54,7 @@ Run the checks in GitHub Actions:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: MrBogomips/filierai-hub@v0.1.0-rc.1
+- uses: MrBogomips/filierai-hub@v0.1.0
   # with:
   #   root: .                          # plugin root, relative to the workspace (default)
   #   principles-path: PRINCIPLES.md   # relative to root (default)
@@ -63,7 +63,7 @@ Run the checks in GitHub Actions:
 On any other CI:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0-rc.1 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0 \
   filierai-hub check plugin --root .
 ```
 
@@ -79,7 +79,7 @@ filierai-hub check taxonomy-copy --root . --path <folder>
 ```
 
 ```yaml
-- uses: MrBogomips/filierai-hub@v0.1.0-rc.1
+- uses: MrBogomips/filierai-hub@v0.1.0
   with:
     mode: taxonomy-copy
     taxonomy-path: <folder>

@@ -129,6 +129,13 @@ def test_c8_is_not_a_skill_capability(plugin):
     assert statuses(results, "CONF-D1") == {Status.FAIL}
 
 
+def test_skills_left_empty_is_accepted(plugin):
+    root = plugin("empty")
+    write_decl(root, BASE + "skills:\n")
+    _, results = declaration.check(root)
+    assert failing(results) == []
+
+
 def test_decisions_register_may_name_another_plugin(plugin):
     root = plugin("empty")
     write_decl(root, BASE + "skills: {}\ndecisions_register: other-skills\n")
