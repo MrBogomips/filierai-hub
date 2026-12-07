@@ -31,15 +31,19 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - id: python
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ inputs.python-version }}
+        update-environment: false
 
     - name: Install filierai-hub from this action's release
       shell: bash
+      env:
+        BASE_PYTHON: ${{ steps.python.outputs.python-path }}
       run: |
         venv="$RUNNER_TEMP/filierai-hub-venv"
-        python -m venv "$venv"
+        "$BASE_PYTHON" -m venv "$venv"
         if [ -x "$venv/bin/python" ]; then py="$venv/bin/python"; else py="$venv/Scripts/python.exe"; fi
         "$py" -m pip install --quiet "$GITHUB_ACTION_PATH"
         echo "FILIERAI_HUB_PYTHON=$py" >> "$GITHUB_ENV"

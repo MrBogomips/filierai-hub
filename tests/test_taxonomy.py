@@ -62,12 +62,14 @@ def test_generate_and_check_copy(tmp_path: Path):
     assert failing(taxonomy.check_copy(tmp_path, "taxonomy")) == []
 
 
-def test_regenerating_replaces_a_previous_copy(tmp_path: Path):
+def test_regenerating_replaces_listed_nodes_and_keeps_other_files(tmp_path: Path):
     out = tmp_path / "taxonomy"
     taxonomy.write_copy(out)
-    (out / "stale.md").write_text("old node\n")
+    (out / "code.solid.md").write_text("edited\n")
+    (out / "notes.txt").write_text("mine\n")
     taxonomy.write_copy(out)
-    assert not (out / "stale.md").exists()
+    assert (out / "notes.txt").read_text() == "mine\n"
+    assert failing(taxonomy.check_copy(tmp_path, "taxonomy")) == []
 
 
 def test_generate_refuses_a_foreign_folder(tmp_path: Path):
@@ -75,6 +77,14 @@ def test_generate_refuses_a_foreign_folder(tmp_path: Path):
     with pytest.raises(ValueError):
         taxonomy.write_copy(tmp_path)
     assert (tmp_path / "notes.md").exists()
+
+
+def test_generate_refuses_a_foreign_index(tmp_path: Path):
+    (tmp_path / "index.yml").write_text("title: my docs\n")
+    (tmp_path / "page.md").write_text("mine\n")
+    with pytest.raises(ValueError):
+        taxonomy.write_copy(tmp_path)
+    assert (tmp_path / "page.md").exists() and (tmp_path / "index.yml").exists()
 
 
 def test_edited_node_fails(tmp_path: Path):

@@ -12,7 +12,7 @@ installed: each plugin carries generated copies of what it needs and checks them
 
 | Part | Where | Version |
 |------|-------|---------|
-| Interface contract of the domain plugins | [`spec/contract.md`](spec/contract.md) | 0.2 |
+| Interface contract of the domain plugins | [`spec/contract.md`](spec/contract.md) (from release 0.1.0) | 0.2 |
 | Common principles | [`spec/principles.md`](spec/principles.md) | 0.2 |
 | Taxonomy, first two levels | [`spec/taxonomy/`](spec/taxonomy/README.md) | 0.4 |
 | Schema of the `filierai.yml` declaration file | [`spec/schemas/filierai.schema.json`](spec/schemas/filierai.schema.json) | contract 0.2 |
@@ -46,7 +46,7 @@ decisions_register: data-modeling
 Generate the principles copy from the hub release you pin, and commit it:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0-rc.1 \
   filierai-hub generate principles --out PRINCIPLES.md
 ```
 
@@ -54,15 +54,16 @@ Run the checks in GitHub Actions:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: MrBogomips/filierai-hub@v0.1.0
+- uses: MrBogomips/filierai-hub@v0.1.0-rc.1
   # with:
-  #   principles-path: PRINCIPLES.md   # default
+  #   root: .                          # plugin root, relative to the workspace (default)
+  #   principles-path: PRINCIPLES.md   # relative to root (default)
 ```
 
 On any other CI:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0-rc.1 \
   filierai-hub check plugin --root .
 ```
 
@@ -78,7 +79,7 @@ filierai-hub check taxonomy-copy --root . --path <folder>
 ```
 
 ```yaml
-- uses: MrBogomips/filierai-hub@v0.1.0
+- uses: MrBogomips/filierai-hub@v0.1.0-rc.1
   with:
     mode: taxonomy-copy
     taxonomy-path: <folder>

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 import yaml
@@ -66,19 +65,33 @@ def render_index() -> str:
     return yaml.safe_dump(index, sort_keys=False, allow_unicode=True)
 
 
-def write_copy(out: Path) -> None:
-    """Write the consumer copy into `out`, replacing a previous copy.
+def _previous_copy_files(out: Path) -> list[Path]:
+    """Files of a previous copy in `out`: its index and the nodes the index lists.
 
-    Refuses a non-empty folder that is not a previous copy, so that it never deletes
-    unrelated files.
+    Raises ValueError when `out` holds anything that is not recognizably a previous copy,
+    so that generation never deletes unrelated files.
     """
+    if not out.is_dir():
+        raise ValueError(f"{out} exists and is not a folder")
+    if not any(out.iterdir()):
+        return []
+    index_path = out / INDEX
+    try:
+        index = yaml.safe_load(read_text(index_path)) if index_path.is_file() else None
+    except (yaml.YAMLError, UnicodeDecodeError):
+        index = None
+    if not isinstance(index, dict) or "generated_from" not in index or not isinstance(index.get("nodes"), list):
+        raise ValueError(f"{out} is not empty and is not a generated taxonomy copy: refusing to overwrite it")
+    listed = [out / f"{node}.md" for node in index["nodes"] if isinstance(node, str) and "/" not in node]
+    return [index_path] + [p for p in listed if p.is_file()]
+
+
+def write_copy(out: Path) -> None:
+    """Write the consumer copy into `out`, replacing a previous copy and nothing else."""
     if out.exists():
-        if not out.is_dir():
-            raise ValueError(f"{out} exists and is not a folder")
-        if any(out.iterdir()) and not (out / INDEX).is_file():
-            raise ValueError(f"{out} is not empty and holds no {INDEX}: refusing to overwrite it")
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+        for path in _previous_copy_files(out):
+            path.unlink()
+    out.mkdir(parents=True, exist_ok=True)
     for src in node_files(source_dir()):
         (out / src.name).write_text(normalize(read_text(src)), encoding="utf-8", newline="\n")
     (out / INDEX).write_text(render_index(), encoding="utf-8", newline="\n")
