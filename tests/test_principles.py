@@ -61,7 +61,8 @@ def test_copy_from_another_hub_release_with_same_principles_passes(plugin):
 def test_crlf_copy_passes(plugin):
     root = plugin()
     path = root / "PRINCIPLES.md"
-    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    lf = path.read_bytes().replace(b"\r\n", b"\n")  # the checkout may already be CRLF
+    path.write_bytes(lf.replace(b"\n", b"\r\n"))
     assert statuses(principles.check_copy(root, "PRINCIPLES.md"), "CONF-P2") == {Status.PASS}
 
 

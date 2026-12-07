@@ -12,7 +12,7 @@ installed: each plugin carries generated copies of what it needs and checks them
 
 | Part | Where | Version |
 |------|-------|---------|
-| Interface contract of the domain plugins | [`spec/contract.md`](spec/contract.md) (from release 0.1.0) | 0.2 |
+| Interface contract of the domain plugins | [`spec/contract.md`](spec/contract.md) | 0.2 |
 | Common principles | [`spec/principles.md`](spec/principles.md) | 0.2 |
 | Taxonomy, first two levels | [`spec/taxonomy/`](spec/taxonomy/README.md) | 0.4 |
 | Schema of the `filierai.yml` declaration file | [`spec/schemas/filierai.schema.json`](spec/schemas/filierai.schema.json) | contract 0.2 |

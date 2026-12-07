@@ -30,7 +30,7 @@ def _root(value: str) -> Path:
 
 def _relative(value: str) -> str:
     path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
+    if path.is_absolute() or path.anchor or value.startswith(("/", "\\")) or ".." in path.parts:
         raise argparse.ArgumentTypeError(f"{value} must be a path relative to --root, inside it")
     return path.as_posix()
 

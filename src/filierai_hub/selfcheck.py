@@ -69,7 +69,9 @@ def _version_errors() -> list[str]:
     errors = []
     for rel, marker in expected.items():
         path = spec_dir() / rel
-        if path.is_file() and marker not in read_text(path):
+        if not path.is_file():
+            errors.append(f"spec/{rel}: missing")
+        elif marker not in read_text(path):
             errors.append(f"spec/{rel}: does not state {marker!r}")
     return errors
 
