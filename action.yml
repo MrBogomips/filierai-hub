@@ -1,0 +1,71 @@
+name: filierai-hub conformance
+description: >-
+  Run the FilierAI suite conformance checks of this hub release on the calling repository:
+  a domain plugin (mode: plugin) or a generated copy of the taxonomy (mode: taxonomy-copy).
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  mode:
+    description: "What to check: `plugin` or `taxonomy-copy`."
+    required: false
+    default: plugin
+  root:
+    description: Root of the repository to check, relative to the workspace.
+    required: false
+    default: "."
+  principles-path:
+    description: "Principles copy, relative to root (mode: plugin)."
+    required: false
+    default: PRINCIPLES.md
+  taxonomy-path:
+    description: "Taxonomy copy folder, relative to root (mode: taxonomy-copy)."
+    required: false
+    default: ""
+  python-version:
+    description: Python used to run the checks.
+    required: false
+    default: "3.12"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install filierai-hub from this action's release
+      shell: bash
+      run: |
+        venv="$RUNNER_TEMP/filierai-hub-venv"
+        python -m venv "$venv"
+        if [ -x "$venv/bin/python" ]; then py="$venv/bin/python"; else py="$venv/Scripts/python.exe"; fi
+        "$py" -m pip install --quiet "$GITHUB_ACTION_PATH"
+        echo "FILIERAI_HUB_PYTHON=$py" >> "$GITHUB_ENV"
+
+    - name: Run the conformance checks
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        ROOT: ${{ github.workspace }}/${{ inputs.root }}
+        PRINCIPLES_PATH: ${{ inputs.principles-path }}
+        TAXONOMY_PATH: ${{ inputs.taxonomy-path }}
+      run: |
+        hub() { "$FILIERAI_HUB_PYTHON" -m filierai_hub.cli "$@"; }
+        case "$MODE" in
+          plugin)
+            hub check plugin --root "$ROOT" --principles-path "$PRINCIPLES_PATH"
+            ;;
+          taxonomy-copy)
+            if [ -z "$TAXONOMY_PATH" ]; then
+              echo "::error::taxonomy-path is required with mode: taxonomy-copy"
+              exit 2
+            fi
+            hub check taxonomy-copy --root "$ROOT" --path "$TAXONOMY_PATH"
+            ;;
+          *)
+            echo "::error::unknown mode '$MODE': use plugin or taxonomy-copy"
+            exit 2
+            ;;
+        esac
