@@ -1,0 +1,5 @@
+{
+  "name": "sample-skills",
+  "version": "0.1.0",
+  "description": "Sample domain plugin used to test the conformance checks"
+}

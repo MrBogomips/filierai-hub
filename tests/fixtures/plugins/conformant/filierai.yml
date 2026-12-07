@@ -1,0 +1,13 @@
+contract: "0.2"
+principles: "0.2"
+taxonomy: "0.4"
+skills:
+  data-modeling:
+    capabilities: [C1, C2, C3, C4, C5, C6, C7]
+    rule_prefixes: [DM-S, DM-T]
+    nodes: [domain.contexts, tactical.aggregates, tactical.persistence]
+  writing-guide:
+    capabilities: [C1]
+    nodes: []
+decisions_register: data-modeling
+x-local-note: unknown fields are ignored

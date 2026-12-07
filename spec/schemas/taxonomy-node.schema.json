@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/taxonomy-node.schema.json",
+  "title": "Front matter of a taxonomy node file (spec/taxonomy/<id>.md)",
+  "description": "Unknown fields are allowed and ignored. First-level branches have no type, question or plugin.",
+  "type": "object",
+  "required": [
+    "id", "level", "type", "scope", "parent", "question", "options", "recommended", "skip_if",
+    "structural_category", "structural", "plugin", "skill", "planned", "rules", "last_verified"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z]+(\\.[a-z0-9]+(-[a-z0-9]+)*)*$"},
+    "level": {"type": "integer", "minimum": 1},
+    "type": {"enum": ["ABB", "SBB", null]},
+    "title": {"type": "string"},
+    "scope": {"enum": ["architecture", "backend", "frontend", "platform", "security", "integration"]},
+    "parent": {"type": ["string", "null"]},
+    "question": {"type": ["string", "null"]},
+    "options": {"type": "array", "items": {"type": "string"}},
+    "recommended": {"type": ["string", "null"]},
+    "skip_if": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9.-]* (==|!=) [a-z0-9-]+$"}},
+    "structural_category": {"type": ["string", "null"]},
+    "structural": {"type": "boolean", "description": "True when the node usually falls in a structural category; the category itself is not assigned yet."},
+    "plugin": {"type": ["string", "null"], "description": "Domain plugin that carries the method of the node."},
+    "skill": {"type": ["string", "null"], "description": "Skill that carries the method, when known."},
+    "planned": {"type": "boolean", "description": "True when the plugin or skill is planned and does not exist yet."},
+    "order": {"type": "integer", "minimum": 1, "description": "Position in the source order, used to render the tables."},
+    "rules": {"type": "array", "items": {"type": "string"}},
+    "last_verified": {"type": "string", "format": "date"},
+    "status": {"enum": ["active", "retired"]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"level": {"const": 1}}},
+      "then": {"properties": {"type": {"const": null}, "parent": {"const": null}, "question": {"const": null}}},
+      "else": {"properties": {"type": {"enum": ["ABB", "SBB"]}, "parent": {"type": "string"}, "question": {"type": "string"}, "plugin": {"type": "string"}}}
+    }
+  ],
+  "additionalProperties": true
+}

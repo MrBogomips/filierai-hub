@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/scenario-card.schema.json",
+  "title": "Front matter of a scenario card (spec/scenarios/<id>.md)",
+  "description": "Unknown fields are allowed and ignored.",
+  "type": "object",
+  "required": ["id", "variant", "repository", "status", "taxonomy", "plugins", "wave", "depends_on"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^v[0-9]+(-[a-z0-9]+)+$"},
+    "variant": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "repository": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "status": {"enum": ["planned", "building", "reference", "retired"]},
+    "taxonomy": {
+      "description": "Answers to the taxonomy nodes that tell the variants apart, keyed by node or branch id.",
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "plugins": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "wave": {"type": "integer", "minimum": 1},
+    "depends_on": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.12"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pytest
+      - run: filierai-hub selfcheck
+
+  action-plugin:
+    name: action on a conformant plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          root: tests/fixtures/plugins/conformant
+
+  action-empty-plugin:
+    name: action on an empty plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          root: tests/fixtures/plugins/empty
+
+  action-broken-plugin:
+    name: action fails on a broken plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rm tests/fixtures/plugins/conformant/PRINCIPLES.md
+      - id: check
+        uses: ./
+        continue-on-error: true
+        with:
+          root: tests/fixtures/plugins/conformant
+      - name: expect failure
+        if: steps.check.outcome != 'failure'
+        run: |
+          echo "::error::the action passed on a plugin without its principles copy"
+          exit 1
+
+  action-taxonomy-copy:
+    name: action on a taxonomy copy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --quiet .
+          filierai-hub generate taxonomy --out "$RUNNER_TEMP/consumer/taxonomy"
+          mv "$RUNNER_TEMP/consumer" consumer-fixture
+      - uses: ./
+        with:
+          mode: taxonomy-copy
+          root: consumer-fixture
+          taxonomy-path: taxonomy

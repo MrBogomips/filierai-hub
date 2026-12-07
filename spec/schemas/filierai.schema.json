@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/filierai.schema.json",
+  "title": "filierai.yml: declaration file of a domain plugin (contract 0.2, capability C8)",
+  "description": "Kept at the plugin root. Unknown fields are allowed and ignored (principle 12).",
+  "type": "object",
+  "required": ["contract", "principles", "taxonomy", "skills"],
+  "properties": {
+    "contract": {
+      "description": "Contract version the plugin follows, as a quoted MAJOR.MINOR string.",
+      "$ref": "#/$defs/version"
+    },
+    "principles": {
+      "description": "Version of the principles the plugin carries in copy.",
+      "$ref": "#/$defs/version"
+    },
+    "taxonomy": {
+      "description": "Taxonomy version the declared nodes refer to.",
+      "$ref": "#/$defs/version"
+    },
+    "skills": {
+      "description": "One entry per skill, keyed by the skill's folder name. May be empty.",
+      "type": ["object", "null"],
+      "propertyNames": {"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+      "additionalProperties": {"$ref": "#/$defs/skill"}
+    },
+    "decisions_register": {
+      "description": "Skill of this plugin that realizes C6, or the name of another plugin. Omit when the choice is open.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "skill": {
+      "type": "object",
+      "required": ["capabilities"],
+      "properties": {
+        "capabilities": {
+          "description": "Capabilities the skill realizes. C8 belongs to the plugin and is not listed here.",
+          "type": "array",
+          "items": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]},
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "rule_prefixes": {
+          "description": "Prefixes of the skill's rule identifiers, as in DDD-T for DDD-T7. Required with C2.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[A-Z]$"},
+          "uniqueItems": true
+        },
+        "nodes": {
+          "description": "Taxonomy nodes whose method the skill carries.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z]+(\\.[a-z0-9]+(-[a-z0-9]+)*)*$"},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
