@@ -5,7 +5,7 @@ type: ABB
 scope: backend
 parent: tactical
 question: Optimistic or pessimistic concurrency, and where does the token live?
-options: []
+options: [optimistic, pessimistic, none]
 recommended: null
 skip_if:
 - domain.approach != ddd
@@ -23,4 +23,4 @@ order: 25
 
 Optimistic or pessimistic concurrency, and where does the token live?
 
-Options are not defined yet in this taxonomy version.
+Options: `optimistic`, `pessimistic`, `none`. Their trade-offs are not described yet in this taxonomy version.

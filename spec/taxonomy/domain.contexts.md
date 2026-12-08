@@ -22,4 +22,4 @@ order: 10
 
 Which bounded contexts, and which context map between them?
 
-Options are not defined yet in this taxonomy version.
+The answer is open: the node has no fixed options.

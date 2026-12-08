@@ -5,7 +5,7 @@ type: ABB
 scope: architecture
 parent: architecture
 question: Which modules or contexts are there, and who owns what?
-options: []
+options: [by-subdomain, by-business-capability, by-team, single-module]
 recommended: null
 skip_if: []
 structural_category: null
@@ -22,4 +22,4 @@ order: 2
 
 Which modules or contexts are there, and who owns what?
 
-Options are not defined yet in this taxonomy version.
+Options: `by-subdomain`, `by-business-capability`, `by-team`, `single-module`. Their trade-offs are not described yet in this taxonomy version.

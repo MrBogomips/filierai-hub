@@ -5,7 +5,7 @@ type: ABB
 scope: architecture
 parent: architecture
 question: One customer or many, and with which isolation?
-options: []
+options: [single-tenant, shared-schema, schema-per-tenant, database-per-tenant]
 recommended: null
 skip_if: []
 structural_category: null
@@ -22,4 +22,4 @@ order: 5
 
 One customer or many, and with which isolation?
 
-Options are not defined yet in this taxonomy version.
+Options: `single-tenant`, `shared-schema`, `schema-per-tenant`, `database-per-tenant`. Their trade-offs are not described yet in this taxonomy version.

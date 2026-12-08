@@ -5,7 +5,7 @@ type: ABB
 scope: frontend
 parent: frontend
 question: How are contracts shared with the backend?
-options: []
+options: [generated-from-schema, shared-types-package, hand-written]
 recommended: null
 skip_if:
 - frontend == none
@@ -23,6 +23,6 @@ order: 41
 
 How are contracts shared with the backend?
 
-Options are not defined yet in this taxonomy version.
+Options: `generated-from-schema`, `shared-types-package`, `hand-written`. Their trade-offs are not described yet in this taxonomy version.
 
 eng-skills owns the method as the source of the contracts; ui-skills uses them on the interface side.

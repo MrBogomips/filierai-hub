@@ -38,9 +38,9 @@ def _relative(value: str) -> str:
 def cmd_check_plugin(args: argparse.Namespace) -> int:
     v = versions()
     decl, results = declaration.check(args.root)
-    results += principles.check_copy(args.root, args.principles_path)
-    results += standalone.check(args.root, args.principles_path)
-    results += capabilities.check(decl)
+    results += principles.check_copy(args.root, principles.DEFAULT_COPY_PATH)
+    results += standalone.check(args.root, principles.DEFAULT_COPY_PATH)
+    results += capabilities.check(args.root, decl)
     header = f"filierai-hub {v.hub} · plugin conformance (contract {v.contract}) · {args.root}"
     return _emit(results, header, args.format)
 
@@ -91,8 +91,6 @@ def build_parser() -> argparse.ArgumentParser:
     check = sub.add_parser("check", help="run conformance checks").add_subparsers(dest="target", required=True)
     plugin = check.add_parser("plugin", help="check a domain plugin repository")
     plugin.add_argument("--root", type=_root, default=Path.cwd(), help="plugin root (default: current folder)")
-    plugin.add_argument("--principles-path", type=_relative, default=principles.DEFAULT_COPY_PATH,
-                        help=f"principles copy, relative to the root (default: {principles.DEFAULT_COPY_PATH})")
     plugin.add_argument("--format", choices=("text", "yaml"), default="text")
     plugin.set_defaults(func=cmd_check_plugin)
 

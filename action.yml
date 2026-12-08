@@ -15,10 +15,6 @@ inputs:
     description: Root of the repository to check, relative to the workspace.
     required: false
     default: "."
-  principles-path:
-    description: "Principles copy, relative to root (mode: plugin)."
-    required: false
-    default: PRINCIPLES.md
   taxonomy-path:
     description: "Taxonomy copy folder, relative to root (mode: taxonomy-copy)."
     required: false
@@ -56,7 +52,6 @@ runs:
         MODE: ${{ inputs.mode }}
         ROOT_INPUT: ${{ inputs.root }}
         ROOT: ${{ github.workspace }}/${{ inputs.root }}
-        PRINCIPLES_PATH: ${{ inputs.principles-path }}
         TAXONOMY_PATH: ${{ inputs.taxonomy-path }}
       run: |
         hub() { "$HUB_PYTHON" -m filierai_hub.cli "$@"; }
@@ -65,7 +60,7 @@ runs:
         esac
         case "$MODE" in
           plugin)
-            hub check plugin --root "$ROOT" --principles-path "$PRINCIPLES_PATH"
+            hub check plugin --root "$ROOT"
             ;;
           taxonomy-copy)
             if [ -z "$TAXONOMY_PATH" ]; then

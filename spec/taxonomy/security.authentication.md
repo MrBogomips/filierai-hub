@@ -5,7 +5,7 @@ type: ABB
 scope: security
 parent: security
 question: Who authenticates, and with which protocol?
-options: []
+options: [oidc, saml, own-credentials]
 recommended: null
 skip_if: []
 structural_category: null
@@ -22,4 +22,4 @@ order: 57
 
 Who authenticates, and with which protocol?
 
-Options are not defined yet in this taxonomy version.
+Options: `oidc`, `saml`, `own-credentials`. Their trade-offs are not described yet in this taxonomy version.

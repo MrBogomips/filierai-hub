@@ -5,7 +5,7 @@ type: ABB
 scope: integration
 parent: integration
 question: How are public contracts versioned and verified?
-options: []
+options: [contract-first, code-first]
 recommended: null
 skip_if: []
 structural_category: null
@@ -22,4 +22,4 @@ order: 29
 
 How are public contracts versioned and verified?
 
-Options are not defined yet in this taxonomy version.
+Options: `contract-first`, `code-first`. Their trade-offs are not described yet in this taxonomy version.

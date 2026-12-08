@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.2.0
+
+Contract 0.3 and taxonomy 0.5. The principles are unchanged (0.2): existing principles copies stay valid. A plugin
+moving to this release declares `contract: "0.3"` and `taxonomy: "0.5"`, and a consumer regenerates its taxonomy copy.
+
+Contract 0.3:
+
+- Fixed locations, relative to the plugin root:
+  - rule catalog (C2): `skills/<skill>/references/rules.md`;
+  - pattern cards and their index (C3): `skills/<skill>/references/patterns/<pattern>.md` and `README.md`;
+  - list of executable checks (C7): `skills/<skill>/references/checks.md`, with a front matter of its own schema;
+  - principles copy (C8): `PRINCIPLES.md`.
+- `known_deviations` in `filierai.yml`: a declared capability a skill does not meet in full yet, with the reason and
+  the change that will close it.
+- Section 11, taxonomy nodes: the closed list of five structural categories, and the form of `options` and
+  `recommended`.
+
+Taxonomy 0.5:
+
+- `options` proposed for every second-level node; 14 nodes have an open answer and no options. `recommended` stays
+  empty.
+- The node schema restricts `structural_category` to the contract's categories and option identifiers to lowercase
+  with dashes. Categories are not assigned yet: a proposal for each node is in
+  `proposals/structural-categories.md`.
+- The self-check verifies that `recommended` is one of the options and that a `skip_if` condition uses an option of
+  the node it reads.
+
+Checks:
+
+- `CONF-C2`, `CONF-C3` and `CONF-C7` now check the presence of the catalog, the pattern cards and the list of checks.
+  `CONF-C1` and `CONF-C4`–`C6` are still reported as not run.
+- A capability failure covered by `known_deviations` is reported as a known deviation and does not fail the run.
+- `CONF-D10`: every known deviation names a declared skill and one of its capabilities.
+- `--principles-path` and the action's `principles-path` input are removed: the contract fixes the path.
+
 ## 0.1.0
 
 First release of the hub. Copies generated from 0.1.0-rc.1 stay valid: the principles and the taxonomy did not

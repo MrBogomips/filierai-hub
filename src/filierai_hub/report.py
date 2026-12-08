@@ -15,6 +15,7 @@ class Status(str, Enum):
     PASS = "pass"
     FAIL = "fail"
     NOT_RUN = "not_run"
+    DEVIATION = "deviation"  # a failure the plugin declared in known_deviations: reported, not failing
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,10 @@ def not_run(check: str, reason: str) -> Result:
     return Result(check, Status.NOT_RUN, reason)
 
 
+def deviation(check: str, message: str, where: str | None = None) -> Result:
+    return Result(check, Status.DEVIATION, message, where)
+
+
 def has_failures(results: Iterable[Result]) -> bool:
     return any(r.status is Status.FAIL for r in results)
 
@@ -47,7 +52,7 @@ def exit_code(results: Iterable[Result]) -> int:
     return 1 if has_failures(results) else 0
 
 
-_LABEL = {Status.PASS: "PASS", Status.FAIL: "FAIL", Status.NOT_RUN: "NOT RUN"}
+_LABEL = {Status.PASS: "PASS", Status.FAIL: "FAIL", Status.NOT_RUN: "NOT RUN", Status.DEVIATION: "KNOWN"}
 
 
 def render_text(results: list[Result], header: str) -> str:
@@ -57,8 +62,9 @@ def render_text(results: list[Result], header: str) -> str:
         lines.append(f"{_LABEL[r.status]:<8} {r.check:<8} {r.message}{where}")
     fails = sum(r.status is Status.FAIL for r in results)
     skipped = sum(r.status is Status.NOT_RUN for r in results)
+    known = sum(r.status is Status.DEVIATION for r in results)
     verdict = "FAILED" if fails else "PASSED"
-    lines += ["", f"Result: {verdict} ({fails} failed, {skipped} not run)"]
+    lines += ["", f"Result: {verdict} ({fails} failed, {skipped} not run, {known} known deviations)"]
     return "\n".join(lines) + "\n"
 
 
@@ -82,5 +88,10 @@ def render_yaml(results: list[Result]) -> str:
         "findings": findings,
         "verdict": {"high": len(findings), "medium": 0, "low": 0},
         "not_run": sorted({r.check for r in results if r.status is Status.NOT_RUN}),
+        "known_deviations": [
+            {"rule": r.check, "where": r.where, "message": r.message}
+            for r in results
+            if r.status is Status.DEVIATION
+        ],
     }
     return yaml.safe_dump(block, sort_keys=False, allow_unicode=True)

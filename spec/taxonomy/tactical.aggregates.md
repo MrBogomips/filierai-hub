@@ -23,4 +23,4 @@ order: 19
 
 How are aggregates and roots designed, and with which boundaries?
 
-Options are not defined yet in this taxonomy version.
+The answer is open: the node has no fixed options.

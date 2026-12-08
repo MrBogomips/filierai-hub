@@ -5,7 +5,7 @@ type: ABB
 scope: integration
 parent: integration
 question: Is a broker needed? For which exchanges, with which delivery and ordering guarantees?
-options: []
+options: [none, at-least-once, at-least-once-ordered]
 recommended: null
 skip_if: []
 structural_category: null
@@ -22,4 +22,4 @@ order: 30
 
 Is a broker needed? For which exchanges, with which delivery and ordering guarantees?
 
-Options are not defined yet in this taxonomy version.
+Options: `none`, `at-least-once`, `at-least-once-ordered`. Their trade-offs are not described yet in this taxonomy version.

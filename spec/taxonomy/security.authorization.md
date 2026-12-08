@@ -5,7 +5,7 @@ type: ABB
 scope: security
 parent: security
 question: 'Roles, permissions, data rules: where are they enforced?'
-options: []
+options: [role-based, attribute-based, relationship-based]
 recommended: null
 skip_if: []
 structural_category: null
@@ -22,4 +22,4 @@ order: 58
 
 Roles, permissions, data rules: where are they enforced?
 
-Options are not defined yet in this taxonomy version.
+Options: `role-based`, `attribute-based`, `relationship-based`. Their trade-offs are not described yet in this taxonomy version.

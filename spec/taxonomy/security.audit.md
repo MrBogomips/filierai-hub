@@ -22,4 +22,4 @@ order: 60
 
 What is traced, and for how long?
 
-Options are not defined yet in this taxonomy version.
+The answer is open: the node has no fixed options.

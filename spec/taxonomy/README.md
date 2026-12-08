@@ -1,6 +1,6 @@
 # Taxonomy of the suite: first two levels
 
-Taxonomy version 0.4.
+Taxonomy version 0.5.
 
 The taxonomy is the shared map of the architecture choices a project makes. Each node is a choice with a guiding
 question and one domain plugin that carries its method. The suite's coordinating plugin uses it to interview a
@@ -19,10 +19,11 @@ Markdown body for people and agents.
 | `scope` | entry scope of the interview: `architecture`, `backend`, `frontend`, `platform`, `security`, `integration` |
 | `parent` | the branch of a second-level node |
 | `question` | the guiding question |
-| `options`, `recommended` | the options of the choice and the recommended one; not defined yet in this version |
+| `options` | identifiers of the options of the choice, lowercase with dashes; empty when the answer is open (a list or a description, not a choice) |
+| `recommended` | one of the options, or empty when none is recommended for every project; empty for every node in this version |
 | `skip_if` | conditions on other nodes under which the node is skipped, as `<node> == <value>` or `<node> != <value>` |
 | `structural` | whether the node usually falls in a structural category |
-| `structural_category` | which one: transactional boundaries; consistency and event ordering; public contracts; data schema and migrations; security and authorization. Not assigned yet |
+| `structural_category` | which one, from the closed list of the contract (section 11): `transaction-boundaries`, `consistency-ordering`, `public-contracts`, `data-schema`, `security-authorization`. Not assigned yet in this version |
 | `plugin` | the domain plugin that carries the method |
 | `skill` | the skill that carries it, when known |
 | `planned` | true when that plugin or skill is planned and does not exist yet |
@@ -30,8 +31,9 @@ Markdown body for people and agents.
 | `last_verified` | date of the last review of the node |
 | `order` | position in the source order |
 
-The values of `scope`, `skip_if`, `structural`, `skill` and `planned` in this version are proposals, to be reviewed
-with the maintainer of the suite.
+The values of `scope`, `skip_if`, `structural`, `options`, `skill` and `planned` in this version are proposals, to be
+reviewed with the maintainer of the suite. A `skip_if` condition on a node with options compares with one of them; the
+hub's self-check verifies it, and that `recommended` is one of the options.
 
 ## Rules
 

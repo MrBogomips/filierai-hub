@@ -12,10 +12,11 @@ installed: each plugin carries generated copies of what it needs and checks them
 
 | Part | Where | Version |
 |------|-------|---------|
-| Interface contract of the domain plugins | [`spec/contract.md`](spec/contract.md) | 0.2 |
+| Interface contract of the domain plugins | [`spec/contract.md`](spec/contract.md) | 0.3 |
 | Common principles | [`spec/principles.md`](spec/principles.md) | 0.2 |
-| Taxonomy, first two levels | [`spec/taxonomy/`](spec/taxonomy/README.md) | 0.4 |
-| Schema of the `filierai.yml` declaration file | [`spec/schemas/filierai.schema.json`](spec/schemas/filierai.schema.json) | contract 0.2 |
+| Taxonomy, first two levels | [`spec/taxonomy/`](spec/taxonomy/README.md) | 0.5 |
+| Schema of the `filierai.yml` declaration file | [`spec/schemas/filierai.schema.json`](spec/schemas/filierai.schema.json) | contract 0.3 |
+| Schema of a skill's list of executable checks | [`spec/schemas/checks-list.schema.json`](spec/schemas/checks-list.schema.json) | contract 0.3 |
 | Reference scenario cards | [`spec/scenarios/`](spec/scenarios/) | — |
 | Compatibility table | [`spec/compatibility.md`](spec/compatibility.md) | — |
 | Conformance checks and generators | [`src/filierai_hub/`](src/filierai_hub/), [`action.yml`](action.yml) | hub release |
@@ -27,11 +28,15 @@ A domain plugin keeps at its root:
 - `filierai.yml`, its declaration (contract capability C8);
 - `PRINCIPLES.md`, the generated copy of the principles.
 
+Each skill keeps, under `skills/<skill>/references/`, what its declared capabilities require: the rule catalog
+`rules.md` (C2), the pattern cards and their index `patterns/README.md` (C3), the list of checks `checks.md` (C7). A
+part that is not there yet is declared in `known_deviations`.
+
 ```yaml
 # filierai.yml
-contract: "0.2"
+contract: "0.3"
 principles: "0.2"
-taxonomy: "0.4"
+taxonomy: "0.5"
 skills:
   data-modeling:
     capabilities: [C1, C2, C3, C4, C5, C6, C7]
@@ -46,7 +51,7 @@ decisions_register: data-modeling
 Generate the principles copy from the hub release you pin, and commit it:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.2.0 \
   filierai-hub generate principles --out PRINCIPLES.md
 ```
 
@@ -54,16 +59,15 @@ Run the checks in GitHub Actions:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: MrBogomips/filierai-hub@v0.1.0
+- uses: MrBogomips/filierai-hub@v0.2.0
   # with:
-  #   root: .                          # plugin root, relative to the workspace (default)
-  #   principles-path: PRINCIPLES.md   # relative to root (default)
+  #   root: .   # plugin root, relative to the workspace (default)
 ```
 
 On any other CI:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.1.0 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.2.0 \
   filierai-hub check plugin --root .
 ```
 
@@ -79,7 +83,7 @@ filierai-hub check taxonomy-copy --root . --path <folder>
 ```
 
 ```yaml
-- uses: MrBogomips/filierai-hub@v0.1.0
+- uses: MrBogomips/filierai-hub@v0.2.0
   with:
     mode: taxonomy-copy
     taxonomy-path: <folder>
@@ -96,15 +100,24 @@ filierai-hub check taxonomy-copy --root . --path <folder>
 | `CONF-D7` | every skill declares C1 |
 | `CONF-D8` | a skill declares C2 if and only if it lists rule prefixes |
 | `CONF-D9` | rule prefixes are unique across skills |
+| `CONF-D10` | every entry of `known_deviations` names a declared skill and a capability that skill declares |
 | `CONF-P1`, `P2` | the principles copy exists and matches the source |
 | `CONF-S1`, `S2` | works on its own: no dependency on the consumer in the plugin manifest, and no file names the consumer (the hub's name and `filierai.yml` excepted) |
-| `CONF-C1`–`C7` | presence of what each declared capability requires: reported as not run, because contract 0.2 does not fix where those parts live in a plugin |
+| `CONF-C2` | the skill's rule catalog exists and has at least one rule for each declared prefix |
+| `CONF-C3` | the skill's pattern index exists, with at least one card, and links every card |
+| `CONF-C7` | the skill's list of checks exists, matches its schema and has unique identifiers |
+| `CONF-C1`, `C4`–`C6` | reported as not run: tailoring lives in the user's project, and contract 0.3 fixes no location for the survey, reviewer and decisions formats |
 | `CONF-T1`, `T2` | a taxonomy copy declares this hub's taxonomy version and matches its nodes |
 
 A copy is compared without the line that carries the hub version, so a new hub release that leaves the principles or
 the taxonomy unchanged does not break existing copies.
 
-Exit status: 0 when no check fails (checks not run do not fail), 1 when a check fails, 2 on a usage error.
+A capability check that fails on a skill and capability listed in `known_deviations` is reported as a known
+deviation (`KNOWN`), with the declared reason, and does not fail the run. The YAML output lists it under
+`known_deviations`.
+
+Exit status: 0 when no check fails (checks not run and known deviations do not fail), 1 when a check fails, 2 on a
+usage error.
 
 ## Versions
 

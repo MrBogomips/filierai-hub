@@ -22,4 +22,4 @@ order: 59
 
 Personal data, encryption, retention.
 
-Options are not defined yet in this taxonomy version.
+The answer is open: the node has no fixed options.

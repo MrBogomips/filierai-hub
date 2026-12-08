@@ -22,4 +22,4 @@ order: 67
 
 Backup, archiving, data migration.
 
-Options are not defined yet in this taxonomy version.
+The answer is open: the node has no fixed options.

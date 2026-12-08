@@ -5,7 +5,7 @@ type: ABB
 scope: backend
 parent: tactical
 question: 'Domain events: when, and how do they leave the module?'
-options: []
+options: [in-process, outbox, none]
 recommended: null
 skip_if:
 - domain.approach != ddd
@@ -23,4 +23,4 @@ order: 21
 
 Domain events: when, and how do they leave the module?
 
-Options are not defined yet in this taxonomy version.
+Options: `in-process`, `outbox`, `none`. Their trade-offs are not described yet in this taxonomy version.

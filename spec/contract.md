@@ -1,6 +1,6 @@
 # Interface contract of the domain plugins
 
-Contract version 0.2.
+Contract version 0.3.
 
 This contract fixes what a domain plugin exposes to whoever consumes its outputs. It was extracted from a real
 engineering plugin and tried on the design of a user interface plugin. It stays at 0.x until two real plugins
@@ -29,6 +29,9 @@ The contract does not name any consumer: it speaks of "the consumer" (principle 
 - A code reference is `path:line` with the commit (principle 8).
 - An incompatible change of a format is a major version of the plugin (principle 11) and, if it touches this
   document, of the contract.
+- Paths in this contract are relative to the plugin root. `<skill>` is the skill's folder name under `skills/`, the
+  same name that keys the skill in the declaration file (C8). The paths are fixed: a plugin whose files are elsewhere
+  declares it as a known deviation (section 10).
 
 ## 3. C1 · Per-project tailoring (mandatory)
 
@@ -42,7 +45,8 @@ Each skill keeps the project's choices in a file of its own.
 
 ## 4. C2 · Rules with identifier and severity
 
-- **Must.** One catalog per skill, with one row per rule: identifier, severity, text.
+- **Must.** One catalog per skill, with one row per rule: identifier, severity, text. The catalog is
+  `skills/<skill>/references/rules.md`.
 - **Must.** Identifier `<PREFIX>-<letter><number>`, with a prefix of the skill's own.
 - **Must.** A fixed severity per rule, on three values: `high`, `medium`, `low`. A reviewer does not change it. A
   plugin may add `critical` above `high`, and declares it.
@@ -54,7 +58,8 @@ Each skill keeps the project's choices in a file of its own.
 ## 5. C3 · Pattern cards and code references
 
 - **Must.** One card per pattern, with a file name that is the pattern's identifier, and an index that links each
-  pattern to its rules.
+  pattern to its rules. The cards are `skills/<skill>/references/patterns/<pattern>.md`; the index is
+  `skills/<skill>/references/patterns/README.md` and links every card by its file name.
 - **Must.** The code references of the patterns the project adopted sit in one file per pattern, in the folder the
   tailoring names. Minimal front matter:
 
@@ -120,6 +125,18 @@ not_run: []                # declared checks that did not run
 - **Must.** Every check the skill declares runs with one command, has a clear-cut outcome in its exit status, and
   tells "failed" from "not run" apart.
 - **Must.** The skill declares, for each check, which rules it answers.
+- **Must.** The list of checks is `skills/<skill>/references/checks.md`. Its front matter, read by scripts, has one
+  entry per check: a stable identifier, the command, the rules it answers. Its schema is
+  [`schemas/checks-list.schema.json`](schemas/checks-list.schema.json). The body explains the checks for people.
+
+```yaml
+---
+checks:
+  - id: architecture-tests                 # unique within the skill
+    run: "dotnet test tests/Architecture"  # one command, run from the project root
+    rules: [DDD-T2, DDD-T5]                # rules it answers
+---
+```
 
 ## 10. C8 · Declaration and conformance (mandatory)
 
@@ -127,9 +144,9 @@ A file at the plugin root, named `filierai.yml`. Its schema is
 [`schemas/filierai.schema.json`](schemas/filierai.schema.json).
 
 ```yaml
-contract: "0.2"            # contract version the plugin follows
+contract: "0.3"            # contract version the plugin follows
 principles: "0.2"          # version of the principles it carries in copy
-taxonomy: "0.4"            # taxonomy version the nodes refer to
+taxonomy: "0.5"            # taxonomy version the nodes refer to
 skills:
   ddd-architect:
     capabilities: [C1, C2, C3, C4, C5, C6, C7]
@@ -139,15 +156,49 @@ skills:
     capabilities: [C1]
     nodes: []
 decisions_register: adr    # skill that realizes C6, or the name of another plugin
+known_deviations:          # declared capabilities not met in full yet; omit when there are none
+  - skill: ddd-architect
+    capability: C2
+    reason: the variants of each rule are in the rule text, not in a field of their own
+    closed_by: a variants field in the catalog
 ```
 
-- **Must.** The plugin carries the generated copy of the principles, with its version, and verifies it in its own
-  CI.
+- **Must.** The plugin carries the generated copy of the principles, with its version, at `PRINCIPLES.md`, and
+  verifies it in its own CI.
+- **Must.** A declared capability that the skill does not meet in full yet has an entry in `known_deviations`: the
+  skill, the capability, what is missing (`reason`) and the change that will close it (`closed_by`). A deviation does
+  not make the capability optional: it says what the consumer cannot rely on yet. An entry names a skill of the
+  declaration and one of the capabilities that skill declares.
 - **Must.** The plugin's CI runs the hub's conformance checks: shape of the declaration, presence of what each
   declared capability requires, principles copy equal to the source, and the "works on its own" scenario.
 - **Must.** The plugin does not depend on whoever consumes its outputs and does not know their name (principle 15).
 
-## 11. Contract versions
+## 11. Taxonomy nodes: structural categories and options
+
+The taxonomy has its own version and its own node format (`schemas/taxonomy-node.schema.json`). This section fixes
+the two values of a node that a plugin and the consumer both read.
+
+- **Structural categories.** A node that usually falls in a structural category names one in
+  `structural_category`, from this closed list:
+
+  | Identifier | Category |
+  |------------|----------|
+  | `transaction-boundaries` | transactional boundaries |
+  | `consistency-ordering` | consistency and event ordering |
+  | `public-contracts` | public contracts |
+  | `data-schema` | data schema and migrations |
+  | `security-authorization` | security and authorization |
+
+  A node with a category is a structural node (`structural: true`). A node without one is not structural, unless its
+  category is still to be assigned. A new category is a change of this contract.
+- **Options.** `options` lists the identifiers of the choices a node offers, in lowercase with dashes, unique within
+  the node. `recommended` is one of them, or empty when no option is recommended for every project. An empty
+  `options` means the answer is open: a list or a description, not a choice among fixed values. A `skip_if`
+  condition on a node with options compares with one of them.
+- **May.** A plugin records, in its own decisions, a choice outside the options of a node. The node's options do not
+  limit the project's choices: they fix the identifiers the interview and the reports use.
+
+## 12. Contract versions
 
 - In 0.x every minor version may be incompatible. From 1.0 semver applies.
 - Adding an optional capability or an optional field is a minor change.

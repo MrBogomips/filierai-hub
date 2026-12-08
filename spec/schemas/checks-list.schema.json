@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/checks-list.schema.json",
+  "title": "Front matter of a skill's list of executable checks (skills/<skill>/references/checks.md, contract 0.3, C7)",
+  "description": "Unknown fields are allowed and ignored.",
+  "type": "object",
+  "required": [
+    "checks"
+  ],
+  "properties": {
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "run",
+          "rules"
+        ],
+        "properties": {
+          "id": {
+            "description": "Stable identifier, unique within the skill.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "run": {
+            "description": "The one command that runs the check, from the project root.",
+            "type": "string",
+            "minLength": 1
+          },
+          "rules": {
+            "description": "Identifiers of the rules the check answers.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]*-[A-Z][0-9]+$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

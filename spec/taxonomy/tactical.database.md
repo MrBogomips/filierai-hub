@@ -5,7 +5,7 @@ type: SBB
 scope: backend
 parent: tactical
 question: Which database, which migrations, and who approves them?
-options: []
+options: [relational, document, mixed]
 recommended: null
 skip_if:
 - domain.approach != ddd
@@ -23,4 +23,4 @@ order: 27
 
 Which database, which migrations, and who approves them?
 
-Options are not defined yet in this taxonomy version.
+Options: `relational`, `document`, `mixed`. Their trade-offs are not described yet in this taxonomy version.
