@@ -37,6 +37,21 @@ def node_ids() -> set[str]:
     return {d.header["id"] for d in load_nodes()}
 
 
+def option_errors(docs: list[Document]) -> list[str]:
+    """Errors in options: `recommended` outside the options, a skip condition on a value the node does not offer."""
+    errors: list[str] = []
+    options = {d.header.get("id"): d.header.get("options") or [] for d in docs}
+    for d in docs:
+        recommended = d.header.get("recommended")
+        if recommended is not None and recommended not in options[d.header.get("id")]:
+            errors.append(f"{d.path.name}: recommended {recommended!r} is not one of the options")
+        for cond in d.header.get("skip_if") or []:
+            ref, _, value = cond.split(" ", 2)
+            if options.get(ref) and value not in options[ref]:
+                errors.append(f"{d.path.name}: skip_if compares {ref} with {value!r}, which is not one of its options")
+    return errors
+
+
 def validate_source() -> list[str]:
     """Errors in the taxonomy source: schema, file name, parent links, unique ids."""
     errors: list[str] = []
@@ -59,7 +74,7 @@ def validate_source() -> list[str]:
             ref = cond.split(" ", 1)[0]
             if ref not in ids:
                 errors.append(f"{d.path.name}: skip_if refers to unknown node {ref!r}")
-    return errors
+    return errors + option_errors(docs)
 
 
 def index_data() -> dict:
@@ -210,12 +225,12 @@ def render_tables() -> str:
     parts = []
     for i, branch in enumerate(order, start=1):
         parts.append(f"### {i}. `{branch}` · {titles[branch]}\n")
-        parts.append("| Node | Type | Guiding question | Structural | Plugin | Skill | Planned |")
-        parts.append("|------|------|------------------|------------|--------|-------|---------|")
+        parts.append("| Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |")
+        parts.append("|------|------|------------------|---------------------|--------|-------|---------|")
         for d in sorted(by_branch[branch], key=lambda d: d.header.get("order", 0)):
             h = d.header
             parts.append(
-                f"| `{h['id']}` | {h['type']} | {_cell(h['question'])} | {_cell(h['structural'])} "
+                f"| `{h['id']}` | {h['type']} | {_cell(h['question'])} | {_cell(h['structural_category'])} "
                 f"| {_cell(h['plugin'])} | {_cell(h['skill'])} | {_cell(h['planned'])} |"
             )
         parts.append("")

@@ -9,6 +9,7 @@ import yaml
 from conftest import failing, statuses
 from filierai_hub import taxonomy
 from filierai_hub.data import versions
+from filierai_hub.frontmatter import Document
 from filierai_hub.report import Status
 
 
@@ -148,3 +149,32 @@ def test_other_hub_version_passes(tmp_path: Path):
 
 def test_missing_copy_folder_fails(tmp_path: Path):
     assert statuses(taxonomy.check_copy(tmp_path, "nowhere"), "CONF-T1") == {Status.FAIL}
+
+
+def _doc(node_id: str, **fields) -> Document:
+    return Document(Path(f"{node_id}.md"), {"id": node_id, "options": [], "recommended": None, "skip_if": [],
+                                            **fields}, "")
+
+
+def test_recommended_must_be_an_option():
+    errors = taxonomy.option_errors([_doc("a.b", options=["x", "y"], recommended="z")])
+    assert errors == ["a.b.md: recommended 'z' is not one of the options"]
+
+
+def test_skip_condition_must_use_an_option_of_the_node_it_reads():
+    docs = [_doc("a.b", options=["ddd", "crud"]), _doc("a.c", skip_if=["a.b != dd"])]
+    assert taxonomy.option_errors(docs) == ["a.c.md: skip_if compares a.b with 'dd', which is not one of its options"]
+
+
+def test_skip_condition_on_a_node_without_options_is_free():
+    docs = [_doc("a"), _doc("a.c", skip_if=["a == none"])]
+    assert taxonomy.option_errors(docs) == []
+
+
+def test_structural_nodes_and_categories(nodes):
+    for n in nodes:
+        assert n["structural"] == (n["structural_category"] is not None), n["id"]
+    counts = Counter(n["structural_category"] for n in second_level(nodes))
+    assert counts == {None: 45, "transaction-boundaries": 6, "consistency-ordering": 6, "public-contracts": 4,
+                      "data-schema": 2, "security-authorization": 6}
+

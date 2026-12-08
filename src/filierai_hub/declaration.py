@@ -40,7 +40,7 @@ def load(root: Path) -> tuple[Declaration | None, list[Result]]:
         return None, [failed("CONF-D1", f"{FILE} is not a mapping", FILE)]
     errors = schema_errors(data, SCHEMA)
     if errors:
-        hint = ' (quote versions, e.g. contract: "0.2")' if any("is not of type 'string'" in e for e in errors) else ""
+        hint = ' (quote versions, e.g. contract: "0.3")' if any("is not of type 'string'" in e for e in errors) else ""
         return None, [failed("CONF-D1", f"schema: {e}{hint}", FILE) for e in errors]
     return Declaration(data), [passed("CONF-D1", f"{FILE} matches the schema")]
 
@@ -113,10 +113,21 @@ def _check_capability_rules(decl: Declaration) -> list[Result]:
     return out + [passed(c, msg) for c, msg in checks.items() if c not in failing]
 
 
+def _check_deviations(decl: Declaration) -> list[Result]:
+    out = []
+    for i, d in enumerate(decl.data.get("known_deviations") or []):
+        skill, cap = d["skill"], d["capability"]
+        if skill not in decl.skills:
+            out.append(failed("CONF-D10", f"known_deviations[{i}]: skill {skill} is not declared", FILE))
+        elif cap not in decl.skills[skill]["capabilities"]:
+            out.append(failed("CONF-D10", f"known_deviations[{i}]: skill {skill} does not declare {cap}", FILE))
+    return out or [passed("CONF-D10", "every known deviation names a declared skill and capability")]
+
+
 def check(root: Path) -> tuple[Declaration | None, list[Result]]:
     decl, results = load(root)
     if decl is None:
-        skipped = [not_run(f"CONF-D{i}", "declaration missing or invalid") for i in range(2, 10)]
+        skipped = [not_run(f"CONF-D{i}", "declaration missing or invalid") for i in range(2, 11)]
         return None, results + skipped
     version_results = _check_versions(decl)
     taxonomy_ok = all(r.check != "CONF-D4" or r.status.value == "pass" for r in version_results)
@@ -124,4 +135,5 @@ def check(root: Path) -> tuple[Declaration | None, list[Result]]:
     results += _check_nodes(decl, taxonomy_ok)
     results += _check_skill_folders(root, decl)
     results += _check_capability_rules(decl)
+    results += _check_deviations(decl)
     return decl, results

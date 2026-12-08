@@ -13,7 +13,7 @@ def write_decl(root: Path, text: str) -> None:
     (root / "filierai.yml").write_text(text, encoding="utf-8")
 
 
-BASE = 'contract: "0.2"\nprinciples: "0.2"\ntaxonomy: "0.4"\n'
+BASE = 'contract: "0.3"\nprinciples: "0.3"\ntaxonomy: "0.5"\n'
 
 
 def test_conformant_declaration_passes(plugin):
@@ -43,7 +43,7 @@ def test_invalid_yaml_fails(plugin):
 
 def test_unquoted_version_fails_with_hint(plugin):
     root = plugin("empty")
-    write_decl(root, 'contract: 0.2\nprinciples: "0.2"\ntaxonomy: "0.4"\nskills: {}\n')
+    write_decl(root, 'contract: 0.3\nprinciples: "0.3"\ntaxonomy: "0.5"\nskills: {}\n')
     _, results = declaration.check(root)
     [result] = [r for r in results if r.check == "CONF-D1"]
     assert result.status is Status.FAIL
@@ -64,7 +64,7 @@ def test_version_mismatch_fails(plugin, field, check):
 
 def test_taxonomy_mismatch_skips_node_check(plugin):
     root = plugin("empty")
-    write_decl(root, BASE.replace('taxonomy: "0.4"', 'taxonomy: "0.3"') + "skills: {}\n")
+    write_decl(root, BASE.replace('taxonomy: "0.5"', 'taxonomy: "0.4"') + "skills: {}\n")
     _, results = declaration.check(root)
     assert statuses(results, "CONF-D5") == {Status.NOT_RUN}
 

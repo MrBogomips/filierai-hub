@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.2.0
+
+Contract 0.3, principles 0.3 and taxonomy 0.5. A plugin moving to this release declares `contract: "0.3"`,
+`principles: "0.3"` and `taxonomy: "0.5"` and regenerates its `PRINCIPLES.md`; a consumer regenerates its taxonomy
+copy.
+
+Principles 0.3:
+
+- New section "On the shoulders of the model", with principle 16: the plugin steers the model and does not teach it
+  what it can already do. Content enters a plugin only if it fixes a choice, makes the outputs repeatable and
+  comparable, or fills an observed and documented gap in the model. Principles 1 to 15 are unchanged. No automatic
+  check verifies principle 16: a reviewer applies its criterion.
+
+Contract 0.3:
+
+- Fixed locations, relative to the plugin root:
+  - rule catalog (C2): `skills/<skill>/references/rules.md`;
+  - pattern cards and their index (C3): `skills/<skill>/references/patterns/<pattern>.md` and `README.md`;
+  - list of executable checks (C7): `skills/<skill>/references/checks.md`, with a front matter of its own schema;
+  - principles copy (C8): `PRINCIPLES.md`.
+- `known_deviations` in `filierai.yml`: a declared capability a skill does not meet in full yet, with the reason and
+  the change that will close it.
+- Section 11, taxonomy nodes: the closed list of five structural categories, and the form of `options` and
+  `recommended`.
+
+Taxonomy 0.5:
+
+- `options` proposed for every second-level node; 14 nodes have an open answer and no options. `recommended` stays
+  empty.
+- Structural categories assigned: the 24 structural nodes have one (6 `transaction-boundaries`, 6
+  `consistency-ordering`, 4 `public-contracts`, 2 `data-schema`, 6 `security-authorization`); the other 45 are not
+  structural.
+- The node schema restricts `structural_category` to the contract's categories and option identifiers to lowercase
+  with dashes, and makes `structural` true exactly when a category is set.
+- The generated node tables show the structural category instead of a yes/no flag.
+- The self-check verifies that `recommended` is one of the options and that a `skip_if` condition uses an option of
+  the node it reads.
+
+Checks:
+
+- `CONF-C2`, `CONF-C3` and `CONF-C7` now check the presence of the catalog, the pattern cards and the list of checks.
+  `CONF-C1` and `CONF-C4`–`C6` are still reported as not run.
+- A capability failure covered by `known_deviations` is reported as a known deviation and does not fail the run.
+- `CONF-D10`: every known deviation names a declared skill and one of its capabilities.
+- `--principles-path` and the action's `principles-path` input are removed: the contract fixes the path.
+
 ## 0.1.0
 
 First release of the hub. Copies generated from 0.1.0-rc.1 stay valid: the principles and the taxonomy did not

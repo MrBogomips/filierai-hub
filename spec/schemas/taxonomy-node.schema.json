@@ -5,36 +5,225 @@
   "description": "Unknown fields are allowed and ignored. First-level branches have no type, question or plugin.",
   "type": "object",
   "required": [
-    "id", "level", "type", "scope", "parent", "question", "options", "recommended", "skip_if",
-    "structural_category", "structural", "plugin", "skill", "planned", "rules", "last_verified"
+    "id",
+    "level",
+    "type",
+    "scope",
+    "parent",
+    "question",
+    "options",
+    "recommended",
+    "skip_if",
+    "structural_category",
+    "structural",
+    "plugin",
+    "skill",
+    "planned",
+    "rules",
+    "last_verified"
   ],
   "properties": {
-    "id": {"type": "string", "pattern": "^[a-z]+(\\.[a-z0-9]+(-[a-z0-9]+)*)*$"},
-    "level": {"type": "integer", "minimum": 1},
-    "type": {"enum": ["ABB", "SBB", null]},
-    "title": {"type": "string"},
-    "scope": {"enum": ["architecture", "backend", "frontend", "platform", "security", "integration"]},
-    "parent": {"type": ["string", "null"]},
-    "question": {"type": ["string", "null"]},
-    "options": {"type": "array", "items": {"type": "string"}},
-    "recommended": {"type": ["string", "null"]},
-    "skip_if": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9.-]* (==|!=) [a-z0-9-]+$"}},
-    "structural_category": {"type": ["string", "null"]},
-    "structural": {"type": "boolean", "description": "True when the node usually falls in a structural category; the category itself is not assigned yet."},
-    "plugin": {"type": ["string", "null"], "description": "Domain plugin that carries the method of the node."},
-    "skill": {"type": ["string", "null"], "description": "Skill that carries the method, when known."},
-    "planned": {"type": "boolean", "description": "True when the plugin or skill is planned and does not exist yet."},
-    "order": {"type": "integer", "minimum": 1, "description": "Position in the source order, used to render the tables."},
-    "rules": {"type": "array", "items": {"type": "string"}},
-    "last_verified": {"type": "string", "format": "date"},
-    "status": {"enum": ["active", "retired"]}
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z0-9]+(-[a-z0-9]+)*)*$"
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "enum": [
+        "ABB",
+        "SBB",
+        null
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "architecture",
+        "backend",
+        "frontend",
+        "platform",
+        "security",
+        "integration"
+      ]
+    },
+    "parent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "question": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "options": {
+      "description": "Identifiers of the node's options; empty when the answer is open.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/option"
+      },
+      "uniqueItems": true
+    },
+    "recommended": {
+      "description": "One of the options, or null.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/option"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "skip_if": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]* (==|!=) [a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "structural_category": {
+      "description": "Structural category of the node (contract, section 11), or null.",
+      "enum": [
+        "transaction-boundaries",
+        "consistency-ordering",
+        "public-contracts",
+        "data-schema",
+        "security-authorization",
+        null
+      ]
+    },
+    "structural": {
+      "type": "boolean",
+      "description": "True exactly when the node has a structural category."
+    },
+    "plugin": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Domain plugin that carries the method of the node."
+    },
+    "skill": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Skill that carries the method, when known."
+    },
+    "planned": {
+      "type": "boolean",
+      "description": "True when the plugin or skill is planned and does not exist yet."
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Position in the source order, used to render the tables."
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "last_verified": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "retired"
+      ]
+    }
   },
   "allOf": [
     {
-      "if": {"properties": {"level": {"const": 1}}},
-      "then": {"properties": {"type": {"const": null}, "parent": {"const": null}, "question": {"const": null}}},
-      "else": {"properties": {"type": {"enum": ["ABB", "SBB"]}, "parent": {"type": "string"}, "question": {"type": "string"}, "plugin": {"type": "string"}}}
+      "if": {
+        "properties": {
+          "level": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "const": null
+          },
+          "parent": {
+            "const": null
+          },
+          "question": {
+            "const": null
+          },
+          "options": {
+            "maxItems": 0
+          },
+          "structural_category": {
+            "const": null
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "type": {
+            "enum": [
+              "ABB",
+              "SBB"
+            ]
+          },
+          "parent": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "structural_category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "structural_category"
+        ]
+      },
+      "then": {
+        "properties": {
+          "structural": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "structural": {
+            "const": false
+          }
+        }
+      }
     }
   ],
-  "additionalProperties": true
+  "additionalProperties": true,
+  "$defs": {
+    "option": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    }
+  }
 }

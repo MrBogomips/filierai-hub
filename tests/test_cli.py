@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import shutil
+
 import pytest
 import yaml
 
@@ -19,12 +21,31 @@ def test_selfcheck_passes(capsys):
     assert main(["selfcheck"]) == 0
 
 
-def test_check_plugin_passes_with_capabilities_not_run(plugin, capsys):
+def test_check_plugin_passes_with_unlocated_capabilities_not_run(plugin, capsys):
     root = plugin()
     assert main(["check", "plugin", "--root", str(root), "--format", "yaml"]) == 0
     block = yaml.safe_load(capsys.readouterr().out)
     assert block["findings"] == []
-    assert block["not_run"] == [f"CONF-C{i}" for i in range(1, 8)]
+    assert block["not_run"] == ["CONF-C1", "CONF-C4", "CONF-C5", "CONF-C6"]
+    assert block["known_deviations"] == []
+
+
+def test_principles_path_is_not_an_option(plugin):
+    with pytest.raises(SystemExit) as exc:
+        main(["check", "plugin", "--root", str(plugin()), "--principles-path", "docs/p.md"])
+    assert exc.value.code == 2
+
+
+def test_known_deviation_is_listed_and_does_not_fail(plugin, capsys):
+    root = plugin()
+    shutil.rmtree(root / "skills" / "data-modeling" / "references" / "patterns")
+    decl = root / "filierai.yml"
+    decl.write_text(decl.read_text(encoding="utf-8") + (
+        "known_deviations:\n  - skill: data-modeling\n    capability: C3\n"
+        "    reason: cards not written yet\n    closed_by: the next release\n"), encoding="utf-8")
+    assert main(["check", "plugin", "--root", str(root), "--format", "yaml"]) == 0
+    block = yaml.safe_load(capsys.readouterr().out)
+    assert [d["rule"] for d in block["known_deviations"]] == ["CONF-C3"]
 
 
 def test_check_plugin_fails_with_findings_block(plugin, capsys):
@@ -54,7 +75,7 @@ def test_generate_taxonomy_refuses_foreign_folder(tmp_path):
 @pytest.mark.parametrize("bad", ["/abs/path", "../outside"])
 def test_paths_must_stay_inside_root(plugin, bad):
     with pytest.raises(SystemExit) as exc:
-        main(["check", "plugin", "--root", str(plugin()), "--principles-path", bad])
+        main(["check", "taxonomy-copy", "--root", str(plugin()), "--path", bad])
     assert exc.value.code == 2
 
 
