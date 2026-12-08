@@ -9,7 +9,7 @@ options: []
 recommended: null
 skip_if:
 - domain.approach != ddd
-structural_category: null
+structural_category: transaction-boundaries
 structural: true
 plugin: eng-skills
 skill: null

@@ -8,7 +8,7 @@ question: 'REST, gRPC, GraphQL: which style, and which error format?'
 options: [rest, grpc, graphql, mixed]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: public-contracts
 structural: true
 plugin: eng-skills
 skill: api-design

@@ -8,7 +8,7 @@ question: Personal data, encryption, retention.
 options: []
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: security-authorization
 structural: true
 plugin: sec-skills
 skill: data-protection

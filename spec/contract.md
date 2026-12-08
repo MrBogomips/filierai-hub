@@ -189,8 +189,8 @@ the two values of a node that a plugin and the consumer both read.
   | `data-schema` | data schema and migrations |
   | `security-authorization` | security and authorization |
 
-  A node with a category is a structural node (`structural: true`). A node without one is not structural, unless its
-  category is still to be assigned. A new category is a change of this contract.
+  A node is structural (`structural: true`) exactly when it has a category. A new category is a change of this
+  contract.
 - **Options.** `options` lists the identifiers of the choices a node offers, in lowercase with dashes, unique within
   the node. `recommended` is one of them, or empty when no option is recommended for every project. An empty
   `options` means the answer is open: a list or a description, not a choice among fixed values. A `skip_if`

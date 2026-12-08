@@ -8,7 +8,7 @@ question: Who authenticates, and with which protocol?
 options: [oidc, saml, own-credentials]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: security-authorization
 structural: true
 plugin: sec-skills
 skill: access-control

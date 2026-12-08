@@ -21,9 +21,12 @@ Taxonomy 0.5:
 
 - `options` proposed for every second-level node; 14 nodes have an open answer and no options. `recommended` stays
   empty.
+- Structural categories assigned: the 24 structural nodes have one (6 `transaction-boundaries`, 6
+  `consistency-ordering`, 4 `public-contracts`, 2 `data-schema`, 6 `security-authorization`); the other 45 are not
+  structural.
 - The node schema restricts `structural_category` to the contract's categories and option identifiers to lowercase
-  with dashes. Categories are not assigned yet: a proposal for each node is in
-  `proposals/structural-categories.md`.
+  with dashes, and makes `structural` true exactly when a category is set.
+- The generated node tables show the structural category instead of a yes/no flag.
 - The self-check verifies that `recommended` is one of the options and that a `skip_if` condition uses an option of
   the node it reads.
 

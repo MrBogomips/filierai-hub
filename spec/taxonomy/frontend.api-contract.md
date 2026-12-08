@@ -9,7 +9,7 @@ options: [generated-from-schema, shared-types-package, hand-written]
 recommended: null
 skip_if:
 - frontend == none
-structural_category: null
+structural_category: public-contracts
 structural: true
 plugin: eng-skills
 skill: api-design

@@ -8,7 +8,7 @@ question: How are consumers and commands made idempotent?
 options: [idempotency-keys, natural-idempotency, inbox-deduplication]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: consistency-ordering
 structural: true
 plugin: eng-skills
 skill: null

@@ -8,7 +8,7 @@ question: One customer or many, and with which isolation?
 options: [single-tenant, shared-schema, schema-per-tenant, database-per-tenant]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: security-authorization
 structural: true
 plugin: eng-skills
 skill: null

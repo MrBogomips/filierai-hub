@@ -8,7 +8,7 @@ question: 'Use cases, handlers, pipelines: which shape, and who owns the transac
 options: [handlers-with-pipeline, application-services, controllers]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: transaction-boundaries
 structural: true
 plugin: eng-skills
 skill: null

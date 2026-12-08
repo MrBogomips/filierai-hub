@@ -8,7 +8,7 @@ question: Which modules or contexts are there, and who owns what?
 options: [by-subdomain, by-business-capability, by-team, single-module]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: transaction-boundaries
 structural: true
 plugin: eng-skills
 skill: null

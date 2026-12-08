@@ -8,7 +8,7 @@ question: 'Repository, Unit of Work, direct access: for which model?'
 options: [repository-per-root, generic-repository, direct-data-access]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: transaction-boundaries
 structural: true
 plugin: eng-skills
 skill: null

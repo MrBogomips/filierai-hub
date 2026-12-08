@@ -173,18 +173,8 @@ def test_skip_condition_on_a_node_without_options_is_free():
 
 def test_structural_nodes_and_categories(nodes):
     for n in nodes:
-        if n["structural_category"] is not None:
-            assert n["structural"], n["id"]
+        assert n["structural"] == (n["structural_category"] is not None), n["id"]
+    counts = Counter(n["structural_category"] for n in second_level(nodes))
+    assert counts == {None: 45, "transaction-boundaries": 6, "consistency-ordering": 6, "public-contracts": 4,
+                      "data-schema": 2, "security-authorization": 6}
 
-
-PROPOSAL = Path(__file__).parents[1] / "proposals" / "structural-categories.md"
-
-
-@pytest.mark.skipif(not PROPOSAL.is_file(), reason="no category proposal under review")
-def test_proposal_lists_every_node_with_its_current_options(nodes):
-    rows = {}
-    for line in PROPOSAL.read_text(encoding="utf-8").splitlines():
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if line.startswith("| `") and len(cells) == 4 and "." in cells[0]:
-            rows[cells[0].strip("`")] = [] if cells[3] == "open" else [o.strip(" `") for o in cells[3].split(",")]
-    assert rows == {n["id"]: n["options"] for n in second_level(nodes)}

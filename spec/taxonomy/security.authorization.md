@@ -8,7 +8,7 @@ question: 'Roles, permissions, data rules: where are they enforced?'
 options: [role-based, attribute-based, relationship-based]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: security-authorization
 structural: true
 plugin: sec-skills
 skill: access-control

@@ -8,7 +8,7 @@ question: Where is strong consistency needed, and where is eventual consistency 
 options: [strong-everywhere, strong-in-module-eventual-across, eventual-by-default]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: consistency-ordering
 structural: true
 plugin: eng-skills
 skill: null

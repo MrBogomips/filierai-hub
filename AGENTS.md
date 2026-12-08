@@ -15,7 +15,6 @@ what they need at run time.
 | `spec/schemas/` | JSON Schemas: declaration file, taxonomy node, scenario card |
 | `spec/scenarios/` | scenario cards, one file per scenario |
 | `spec/compatibility.md` | which plugin version follows which contract version |
-| `proposals/` | proposals under review that are not yet part of a specification; removed once decided |
 | `src/filierai_hub/` | the `filierai-hub` command: checks and generators |
 | `action.yml` | reusable GitHub Action that runs the checks in a plugin's CI |
 | `tests/` | tests and fixture plugins |

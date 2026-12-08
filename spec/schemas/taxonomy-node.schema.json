@@ -102,7 +102,7 @@
     },
     "structural": {
       "type": "boolean",
-      "description": "True when the node usually falls in a structural category. True with a null category means the category is still to be assigned."
+      "description": "True exactly when the node has a structural category."
     },
     "plugin": {
       "type": [
@@ -207,6 +207,13 @@
         "properties": {
           "structural": {
             "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "structural": {
+            "const": false
           }
         }
       }

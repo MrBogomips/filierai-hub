@@ -8,7 +8,7 @@ question: Is a broker needed? For which exchanges, with which delivery and order
 options: [none, at-least-once, at-least-once-ordered]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: consistency-ordering
 structural: true
 plugin: eng-skills
 skill: null

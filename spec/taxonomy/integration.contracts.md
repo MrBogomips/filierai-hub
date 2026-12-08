@@ -8,7 +8,7 @@ question: How are public contracts versioned and verified?
 options: [contract-first, code-first]
 recommended: null
 skip_if: []
-structural_category: null
+structural_category: public-contracts
 structural: true
 plugin: eng-skills
 skill: api-design

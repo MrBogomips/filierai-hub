@@ -9,7 +9,7 @@ options: [relational, document, mixed]
 recommended: null
 skip_if:
 - domain.approach != ddd
-structural_category: null
+structural_category: data-schema
 structural: true
 plugin: eng-skills
 skill: null

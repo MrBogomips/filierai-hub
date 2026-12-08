@@ -225,12 +225,12 @@ def render_tables() -> str:
     parts = []
     for i, branch in enumerate(order, start=1):
         parts.append(f"### {i}. `{branch}` · {titles[branch]}\n")
-        parts.append("| Node | Type | Guiding question | Structural | Plugin | Skill | Planned |")
-        parts.append("|------|------|------------------|------------|--------|-------|---------|")
+        parts.append("| Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |")
+        parts.append("|------|------|------------------|---------------------|--------|-------|---------|")
         for d in sorted(by_branch[branch], key=lambda d: d.header.get("order", 0)):
             h = d.header
             parts.append(
-                f"| `{h['id']}` | {h['type']} | {_cell(h['question'])} | {_cell(h['structural'])} "
+                f"| `{h['id']}` | {h['type']} | {_cell(h['question'])} | {_cell(h['structural_category'])} "
                 f"| {_cell(h['plugin'])} | {_cell(h['skill'])} | {_cell(h['planned'])} |"
             )
         parts.append("")

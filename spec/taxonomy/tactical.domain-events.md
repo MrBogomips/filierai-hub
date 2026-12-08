@@ -9,7 +9,7 @@ options: [in-process, outbox, none]
 recommended: null
 skip_if:
 - domain.approach != ddd
-structural_category: null
+structural_category: consistency-ordering
 structural: true
 plugin: eng-skills
 skill: null
