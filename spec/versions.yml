@@ -1,5 +1,5 @@
 # Versions of the shared specifications carried by this hub release.
 # Declarations (filierai.yml) state them as "MAJOR.MINOR" strings.
 contract: "0.3"
-principles: "0.2"
+principles: "0.3"
 taxonomy: "0.5"

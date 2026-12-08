@@ -13,7 +13,7 @@ def write_decl(root: Path, text: str) -> None:
     (root / "filierai.yml").write_text(text, encoding="utf-8")
 
 
-BASE = 'contract: "0.3"\nprinciples: "0.2"\ntaxonomy: "0.5"\n'
+BASE = 'contract: "0.3"\nprinciples: "0.3"\ntaxonomy: "0.5"\n'
 
 
 def test_conformant_declaration_passes(plugin):
@@ -43,7 +43,7 @@ def test_invalid_yaml_fails(plugin):
 
 def test_unquoted_version_fails_with_hint(plugin):
     root = plugin("empty")
-    write_decl(root, 'contract: 0.3\nprinciples: "0.2"\ntaxonomy: "0.5"\nskills: {}\n')
+    write_decl(root, 'contract: 0.3\nprinciples: "0.3"\ntaxonomy: "0.5"\nskills: {}\n')
     _, results = declaration.check(root)
     [result] = [r for r in results if r.check == "CONF-D1"]
     assert result.status is Status.FAIL

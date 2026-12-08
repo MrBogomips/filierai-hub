@@ -40,7 +40,7 @@ def load(root: Path) -> tuple[Declaration | None, list[Result]]:
         return None, [failed("CONF-D1", f"{FILE} is not a mapping", FILE)]
     errors = schema_errors(data, SCHEMA)
     if errors:
-        hint = ' (quote versions, e.g. contract: "0.2")' if any("is not of type 'string'" in e for e in errors) else ""
+        hint = ' (quote versions, e.g. contract: "0.3")' if any("is not of type 'string'" in e for e in errors) else ""
         return None, [failed("CONF-D1", f"schema: {e}{hint}", FILE) for e in errors]
     return Declaration(data), [passed("CONF-D1", f"{FILE} matches the schema")]
 

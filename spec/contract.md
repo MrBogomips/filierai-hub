@@ -145,7 +145,7 @@ A file at the plugin root, named `filierai.yml`. Its schema is
 
 ```yaml
 contract: "0.3"            # contract version the plugin follows
-principles: "0.2"          # version of the principles it carries in copy
+principles: "0.3"          # version of the principles it carries in copy
 taxonomy: "0.5"            # taxonomy version the nodes refer to
 skills:
   ddd-architect:

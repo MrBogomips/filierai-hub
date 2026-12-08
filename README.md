@@ -13,7 +13,7 @@ installed: each plugin carries generated copies of what it needs and checks them
 | Part | Where | Version |
 |------|-------|---------|
 | Interface contract of the domain plugins | [`spec/contract.md`](spec/contract.md) | 0.3 |
-| Common principles | [`spec/principles.md`](spec/principles.md) | 0.2 |
+| Common principles | [`spec/principles.md`](spec/principles.md) | 0.3 |
 | Taxonomy, first two levels | [`spec/taxonomy/`](spec/taxonomy/README.md) | 0.5 |
 | Schema of the `filierai.yml` declaration file | [`spec/schemas/filierai.schema.json`](spec/schemas/filierai.schema.json) | contract 0.3 |
 | Schema of a skill's list of executable checks | [`spec/schemas/checks-list.schema.json`](spec/schemas/checks-list.schema.json) | contract 0.3 |
@@ -35,7 +35,7 @@ part that is not there yet is declared in `known_deviations`.
 ```yaml
 # filierai.yml
 contract: "0.3"
-principles: "0.2"
+principles: "0.3"
 taxonomy: "0.5"
 skills:
   data-modeling:

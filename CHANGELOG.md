@@ -2,8 +2,16 @@
 
 ## 0.2.0
 
-Contract 0.3 and taxonomy 0.5. The principles are unchanged (0.2): existing principles copies stay valid. A plugin
-moving to this release declares `contract: "0.3"` and `taxonomy: "0.5"`, and a consumer regenerates its taxonomy copy.
+Contract 0.3, principles 0.3 and taxonomy 0.5. A plugin moving to this release declares `contract: "0.3"`,
+`principles: "0.3"` and `taxonomy: "0.5"` and regenerates its `PRINCIPLES.md`; a consumer regenerates its taxonomy
+copy.
+
+Principles 0.3:
+
+- New section "On the shoulders of the model", with principle 16: the plugin steers the model and does not teach it
+  what it can already do. Content enters a plugin only if it fixes a choice, makes the outputs repeatable and
+  comparable, or fills an observed and documented gap in the model. Principles 1 to 15 are unchanged. No automatic
+  check verifies principle 16: a reviewer applies its criterion.
 
 Contract 0.3:
 
