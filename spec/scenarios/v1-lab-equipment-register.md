@@ -8,6 +8,7 @@ taxonomy:
   domain.approach: crud
   code.layering: layered
   tactical: skipped
+  persistence.data-access: direct-data-access
   integration.messaging: none
   frontend: none
 plugins: [eng-skills, sec-skills, ops-skills]

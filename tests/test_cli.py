@@ -28,6 +28,13 @@ def test_check_plugin_passes_with_unlocated_capabilities_not_run(plugin, capsys)
     assert block["findings"] == []
     assert block["not_run"] == ["CONF-C1", "CONF-C4", "CONF-C5", "CONF-C6"]
     assert block["known_deviations"] == []
+    assert [r["rule"] for r in block["recommendations"]] == ["CONF-C9"]
+
+
+def test_a_recommendation_is_shown_and_does_not_fail(plugin, capsys):
+    assert main(["check", "plugin", "--root", str(plugin())]) == 0
+    out = capsys.readouterr().out
+    assert "ADVICE   CONF-C9" in out and "1 recommendations" in out
 
 
 def test_principles_path_is_not_an_option(plugin):

@@ -149,3 +149,44 @@ def test_a_known_deviation_does_not_hide_a_pass(plugin):
 
 def test_no_declaration_means_no_capability_checks():
     assert capabilities.check(Path("."), None) == []
+
+
+def test_no_skill_declaring_c9_is_a_recommendation_not_a_failure(plugin):
+    root = plugin()
+    decl, _ = declaration.check(root)
+    [result] = [r for r in capabilities.check(root, decl) if r.check == "CONF-C9"]
+    assert result.status is Status.RECOMMENDED
+    assert "principle 17" in result.message
+
+
+def test_a_plugin_without_skills_gets_no_recommendation(plugin):
+    root = plugin("empty")
+    decl, _ = declaration.check(root)
+    assert capabilities.check(root, decl) == []
+
+
+def test_c9_fails_when_no_file_reads_the_variable(plugin):
+    root = plugin()
+    declare(root, "writing-guide", "C1, C9")
+    [result] = [r for r in run(root) if r.check == "CONF-C9"]
+    assert result.status is Status.FAIL and "HARNESS_TRACE_DIR" in result.message
+
+
+def test_c9_with_the_variable_read_is_not_run_never_passed(plugin):
+    root = plugin()
+    declare(root, "writing-guide", "C1, C9")
+    scripts = root / "skills" / "writing-guide" / "scripts"
+    scripts.mkdir()
+    (scripts / "trace.py").write_text('import os\nfolder = os.environ.get("HARNESS_TRACE_DIR")\n', encoding="utf-8")
+    results = [r for r in capabilities.check(root, declaration.check(root)[0]) if r.check == "CONF-C9"]
+    assert {r.status for r in results} == {Status.NOT_RUN}
+    assert "check traces" in results[0].message
+
+
+def test_the_declaration_and_documentation_do_not_count_as_reading_the_variable(plugin):
+    root = plugin()
+    declare(root, "writing-guide", "C1, C9", deviations="# HARNESS_TRACE_DIR\n")
+    (root / "README.md").write_text("Set HARNESS_TRACE_DIR to get traces.\n", encoding="utf-8")
+    (root / ".github").mkdir()
+    (root / ".github" / "ci.yml").write_text("env: {HARNESS_TRACE_DIR: traces}\n", encoding="utf-8")
+    assert statuses(run(root), "CONF-C9") == {Status.FAIL}

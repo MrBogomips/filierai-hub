@@ -1,6 +1,6 @@
 # Taxonomy of the suite: first two levels
 
-Taxonomy version 0.5.
+Taxonomy version 0.6.
 
 The taxonomy is the shared map of the architecture choices a project makes. Each node is a choice with a guiding
 question and one domain plugin that carries its method. The suite's coordinating plugin uses it to interview a
@@ -14,7 +14,7 @@ Markdown body for people and agents.
 | Field | Meaning |
 |-------|---------|
 | `id` | stable identifier, lowercase with dots and dashes; never reused |
-| `level` | 1 for the ten branches, 2 for the nodes below them |
+| `level` | 1 for the eleven branches, 2 for the nodes below them |
 | `type` | `ABB` (architecture building block: what is needed) or `SBB` (solution building block: what realizes it); none for branches |
 | `scope` | entry scope of the interview: `architecture`, `backend`, `frontend`, `platform`, `security`, `integration` |
 | `parent` | the branch of a second-level node |
@@ -23,13 +23,15 @@ Markdown body for people and agents.
 | `recommended` | one of the options, or empty when none is recommended for every project; empty for every node in this version |
 | `skip_if` | conditions on other nodes under which the node is skipped, as `<node> == <value>` or `<node> != <value>` |
 | `structural` | whether the node falls in a structural category; true exactly when `structural_category` is set |
-| `structural_category` | which one, from the closed list of the contract (section 11): `transaction-boundaries`, `consistency-ordering`, `public-contracts`, `data-schema`, `security-authorization` |
+| `structural_category` | which one, from the closed list of the contract (section 12): `transaction-boundaries`, `consistency-ordering`, `public-contracts`, `data-schema`, `security-authorization` |
 | `plugin` | the domain plugin that carries the method |
 | `skill` | the skill that carries it, when known |
 | `planned` | true when that plugin or skill is planned and does not exist yet |
 | `rules` | identifiers of the plugin's rules for the node |
 | `last_verified` | date of the last review of the node |
 | `order` | position in the source order |
+| `status` | `retired` on a node that left the taxonomy; absent on an active node |
+| `replaced_by` | on a retired node, the active node that takes its place |
 
 The values of `scope`, `skip_if`, `options`, `skill` and `planned` in this version are proposals, to be reviewed
 with the maintainer of the suite. The structural categories are assigned by the maintainer. A `skip_if` condition on
@@ -44,26 +46,45 @@ options.
   (`filierai-hub check taxonomy-copy --path <folder>`). Each domain plugin lists in its declaration file the nodes it
   covers.
 - A change (a new node, a retired node, a change of plugin) is a pull request in this hub that lists the affected
-  plugins. An identifier is never reused: a retired node keeps its file with `status: retired`.
+  plugins. An identifier is never reused: a retired node keeps its file with `status: retired`, and `replaced_by`
+  names the node that takes its place. A retired node is not asked, is not listed in a declaration and is left out
+  of the tables and counts below; an answer recorded for it moves to its replacement. The generated copy carries
+  the retired nodes too, so that a consumer can migrate.
 - On a node whose plugin or skill is planned and does not exist yet, the interview only asks the guiding question,
   records the choice and states that the method is missing. In this version such nodes are declared and not
   detailed beyond the second level.
-- Domain plugins: eng-skills (architecture, domain, code, tactical patterns, integration, testing), ui-skills (user
+- Domain plugins: eng-skills (architecture, domain, code, tactical patterns, persistence, integration, testing), ui-skills (user
   interface), sec-skills (security), ops-skills (platform and operations). The `cicd-pipelines` skill stays in
   eng-skills until ops-skills provides `delivery`.
-- Skip conditions live in the node. All of `tactical` except `tactical.persistence` and `tactical.orm` is skipped
-  when `domain.approach` is not DDD; all of `frontend` is skipped when the project has no user interface.
+- Skip conditions live in the node. All of `tactical` is skipped when `domain.approach` is not DDD; all of
+  `frontend` is skipped when the project has no user interface. No node of `persistence` is skipped: a project
+  stores data whatever its domain approach.
 - Every node carries the date of its last review, so that the interview can flag stale nodes.
-- Only the `tactical` branch will go below the second level, down to the project's seedwork code: for
-  `tactical.persistence`, the repository, unit of work and outbox nodes. They are not part of this version.
+- Only the `tactical` and `persistence` branches will go below the second level, down to the project's seedwork
+  code: for `persistence.data-access`, the repository, unit of work and outbox nodes. They are not part of this
+  version.
 
 ## Counts
 
-Ten first-level branches and 69 second-level nodes: 55 ABB and 14 SBB; 24 fall in a structural category: 6 in
+Eleven first-level branches and 69 second-level nodes: 55 ABB and 14 SBB; 24 fall in a structural category: 6 in
 `transaction-boundaries`, 6 in `consistency-ordering`, 4 in `public-contracts`, 2 in `data-schema`, 6 in
 `security-authorization`.
 By plugin: 42 nodes for eng-skills, 15 for ops-skills, 6 for sec-skills, 6 for ui-skills. 30 nodes belong to a
 plugin or skill that is planned and does not exist yet; `platform.pipeline` will move from eng-skills to ops-skills.
+Four more nodes are retired and not counted.
+
+## Retired nodes
+
+| Retired node | Replaced by | Since taxonomy |
+|--------------|-------------|----------------|
+| `tactical.persistence` | `persistence.data-access` | 0.6 |
+| `tactical.concurrency` | `persistence.concurrency` | 0.6 |
+| `tactical.orm` | `persistence.orm` | 0.6 |
+| `tactical.database` | `persistence.database` | 0.6 |
+
+The four nodes kept their question, options and structural category. In the `tactical` branch two of them,
+`tactical.concurrency` and `tactical.database`, were skipped when `domain.approach` was not DDD: a project that
+skipped them has no answer to move, and answers the new nodes as new questions.
 
 ## Planned skills for the nodes without a method
 
@@ -119,7 +140,7 @@ The tables below are generated from the node files by `filierai-hub selfcheck --
 | `code.cross-cutting` | ABB | Logging, validation, authorization, errors: where do they live? | — | eng-skills | — | no |
 | `code.conventions` | SBB | Names, folders, style, analyzers. | — | eng-skills | — | no |
 
-### 4. `tactical` · Tactical patterns and persistence
+### 4. `tactical` · Tactical patterns
 
 | Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
 |------|------|------------------|---------------------|--------|-------|---------|
@@ -127,13 +148,18 @@ The tables below are generated from the node files by `filierai-hub selfcheck --
 | `tactical.entities-values` | ABB | Entities, value objects, typed identifiers, enumerations: which forms? | — | eng-skills | — | no |
 | `tactical.domain-events` | ABB | Domain events: when, and how do they leave the module? | consistency-ordering | eng-skills | — | no |
 | `tactical.domain-services` | ABB | When does a rule belong in a domain service? | — | eng-skills | — | no |
-| `tactical.persistence` | ABB | Repository, Unit of Work, direct access: for which model? | transaction-boundaries | eng-skills | — | no |
 | `tactical.read-side` | ABB | CQRS, projections, direct queries: how is data read? | — | eng-skills | — | no |
-| `tactical.concurrency` | ABB | Optimistic or pessimistic concurrency, and where does the token live? | consistency-ordering | eng-skills | — | no |
-| `tactical.orm` | SBB | Which ORM or data access, and with which mapping conventions? | — | eng-skills | — | no |
-| `tactical.database` | SBB | Which database, which migrations, and who approves them? | data-schema | eng-skills | — | no |
 
-### 5. `integration` · Integration and messaging
+### 5. `persistence` · Persistence
+
+| Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
+|------|------|------------------|---------------------|--------|-------|---------|
+| `persistence.data-access` | ABB | Repository, Unit of Work, direct access: for which model? | transaction-boundaries | eng-skills | — | no |
+| `persistence.concurrency` | ABB | Optimistic or pessimistic concurrency, and where does the token live? | consistency-ordering | eng-skills | — | no |
+| `persistence.orm` | SBB | Which ORM or data access, and with which mapping conventions? | — | eng-skills | — | no |
+| `persistence.database` | SBB | Which database, which migrations, and who approves them? | data-schema | eng-skills | — | no |
+
+### 6. `integration` · Integration and messaging
 
 | Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
 |------|------|------------------|---------------------|--------|-------|---------|
@@ -146,7 +172,7 @@ The tables below are generated from the node files by `filierai-hub selfcheck --
 | `integration.broker` | SBB | Which broker: cloud-managed or self-hosted, and which product? | — | ops-skills | environments | yes |
 | `integration.gateway` | SBB | Is a gateway or a backend-for-frontend needed, and which one? | — | ops-skills | environments | yes |
 
-### 6. `frontend` · User interface
+### 7. `frontend` · User interface
 
 | Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
 |------|------|------------------|---------------------|--------|-------|---------|
@@ -158,7 +184,7 @@ The tables below are generated from the node files by `filierai-hub selfcheck --
 | `frontend.api-contract` | ABB | How are contracts shared with the backend? | public-contracts | eng-skills | api-design | yes |
 | `frontend.stack` | SBB | Framework, language, build and test tools. | — | ui-skills | — | no |
 
-### 7. `testing` · Testing
+### 8. `testing` · Testing
 
 | Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
 |------|------|------------------|---------------------|--------|-------|---------|
@@ -170,7 +196,7 @@ The tables below are generated from the node files by `filierai-hub selfcheck --
 | `testing.data` | ABB | Test data: builders, fixtures, anonymization. | — | eng-skills | test-strategy | yes |
 | `testing.tools` | SBB | Test, assertion and coverage libraries. | — | eng-skills | test-strategy | yes |
 
-### 8. `platform` · DevOps and platform
+### 9. `platform` · DevOps and platform
 
 | Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
 |------|------|------------------|---------------------|--------|-------|---------|
@@ -182,7 +208,7 @@ The tables below are generated from the node files by `filierai-hub selfcheck --
 | `platform.iac` | SBB | Infrastructure as code: with which tool? | — | ops-skills | environments | yes |
 | `platform.ci-product` | SBB | Which CI/CD product. | — | ops-skills | delivery | yes |
 
-### 9. `security` · Security and authorization
+### 10. `security` · Security and authorization
 
 | Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
 |------|------|------------------|---------------------|--------|-------|---------|
@@ -193,7 +219,7 @@ The tables below are generated from the node files by `filierai-hub selfcheck --
 | `security.supply-chain` | ABB | Dependencies, SBOM, scans. | — | sec-skills | supply-chain | yes |
 | `security.identity-provider` | SBB | Which identity provider. | — | sec-skills | access-control | yes |
 
-### 10. `operations` · Data, observability, performance
+### 11. `operations` · Data, observability, performance
 
 | Node | Type | Guiding question | Structural category | Plugin | Skill | Planned |
 |------|------|------------------|---------------------|--------|-------|---------|

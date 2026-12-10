@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/filierai.schema.json",
-  "title": "filierai.yml: declaration file of a domain plugin (contract 0.3, capability C8)",
+  "title": "filierai.yml: declaration file of a domain plugin (contract 0.4, capability C8)",
   "description": "Kept at the plugin root. Unknown fields are allowed and ignored (principle 12).",
   "type": "object",
   "required": [
@@ -75,7 +75,8 @@
               "C4",
               "C5",
               "C6",
-              "C7"
+              "C7",
+              "C9"
             ]
           },
           "uniqueItems": true,
@@ -125,7 +126,8 @@
             "C4",
             "C5",
             "C6",
-            "C7"
+            "C7",
+            "C9"
           ]
         },
         "reason": {

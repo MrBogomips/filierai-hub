@@ -10,7 +10,7 @@ from .textio import first_difference, normalize, read_text
 
 BEGIN = "<!-- portable:begin -->"
 END = "<!-- portable:end -->"
-DEFAULT_COPY_PATH = "PRINCIPLES.md"  # fixed by contract 0.3, section 10
+DEFAULT_COPY_PATH = "PRINCIPLES.md"  # fixed by the contract, section 10
 
 
 def portable_text() -> str:

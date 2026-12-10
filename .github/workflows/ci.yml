@@ -65,6 +65,21 @@ jobs:
           echo "::error::the action passed on a plugin without its principles copy"
           exit 1
 
+  action-traces:
+    name: action on execution traces
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p trace-fixture/traces
+          printf '%s\n' '{"plugin": "sample-skills", "version": "1.0.0", "skill": "data-modeling", "start": "2026-12-10T09:30:00Z", "duration_ms": 12, "outcome": "ok"}' \
+            > trace-fixture/traces/sample-skills.jsonl
+      - uses: ./
+        with:
+          mode: traces
+          root: trace-fixture
+          traces-path: traces
+
   action-taxonomy-copy:
     name: action on a taxonomy copy
     runs-on: ubuntu-latest

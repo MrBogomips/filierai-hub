@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -17,6 +18,7 @@ README = "README.md"
 NODE_SCHEMA = "taxonomy-node.schema.json"
 TABLES_BEGIN = "<!-- generated:nodes:begin -->"
 TABLES_END = "<!-- generated:nodes:end -->"
+RETIRED = "retired"
 NODE_ID = re.compile(r"[a-z]+(\.[a-z0-9]+(-[a-z0-9]+)*)*")
 
 
@@ -29,12 +31,52 @@ def node_files(folder: Path) -> list[Path]:
     return sorted(p for p in folder.glob("*.md") if p.name != README)
 
 
+@lru_cache(maxsize=1)
+def _source_nodes() -> tuple[Document, ...]:
+    return tuple(parse(p) for p in node_files(source_dir()))
+
+
 def load_nodes(folder: Path | None = None) -> list[Document]:
-    return [parse(p) for p in node_files(folder or source_dir())]
+    """Nodes of a folder; the hub's own source is read once per run."""
+    if folder is None:
+        return list(_source_nodes())
+    return [parse(p) for p in node_files(folder)]
+
+
+def is_retired(header: dict) -> bool:
+    return header.get("status") == RETIRED
 
 
 def node_ids() -> set[str]:
-    return {d.header["id"] for d in load_nodes()}
+    """Identifiers of the active nodes: a retired node keeps its file and is no longer a node to declare."""
+    return {d.header["id"] for d in load_nodes() if not is_retired(d.header)}
+
+
+def retired_nodes() -> dict[str, str | None]:
+    """Retired nodes, each with the node that replaces it, if any."""
+    return {d.header["id"]: d.header.get("replaced_by") for d in load_nodes() if is_retired(d.header)}
+
+
+def retirement_errors(docs: list[Document]) -> list[str]:
+    """Errors around retired nodes: a replacement that is not an active node, an active node leaning on a retired one."""
+    errors: list[str] = []
+    retired = {d.header.get("id") for d in docs if is_retired(d.header)}
+    active = {d.header.get("id") for d in docs} - retired
+    for d in docs:
+        replaced_by = d.header.get("replaced_by")
+        if is_retired(d.header):
+            if replaced_by is not None and replaced_by not in active:
+                errors.append(f"{d.path.name}: replaced_by {replaced_by!r} is not an active node")
+            continue
+        if replaced_by is not None:
+            errors.append(f"{d.path.name}: replaced_by is set on a node that is not retired")
+        if d.header.get("parent") in retired:
+            errors.append(f"{d.path.name}: parent {d.header['parent']!r} is retired")
+        for cond in d.header.get("skip_if") or []:
+            ref = cond.split(" ", 1)[0]
+            if ref in retired:
+                errors.append(f"{d.path.name}: skip_if refers to retired node {ref!r}")
+    return errors
 
 
 def option_errors(docs: list[Document]) -> list[str]:
@@ -74,7 +116,7 @@ def validate_source() -> list[str]:
             ref = cond.split(" ", 1)[0]
             if ref not in ids:
                 errors.append(f"{d.path.name}: skip_if refers to unknown node {ref!r}")
-    return errors + option_errors(docs)
+    return errors + option_errors(docs) + retirement_errors(docs)
 
 
 def index_data() -> dict:
@@ -213,8 +255,8 @@ def _cell(value: object) -> str:
 
 
 def render_tables() -> str:
-    """Markdown tables of the second-level nodes, one per branch, in source order of branches."""
-    docs = load_nodes()
+    """Markdown tables of the active second-level nodes, one per branch, in source order of branches."""
+    docs = [d for d in load_nodes() if not is_retired(d.header)]
     branches = [d for d in docs if d.header["level"] == 1]
     order = [b.header["id"] for b in sorted(branches, key=lambda d: d.header.get("order", 0))]
     by_branch: dict[str, list[Document]] = {b: [] for b in order}

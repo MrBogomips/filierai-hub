@@ -1,11 +1,11 @@
-contract: "0.3"
-principles: "0.3"
-taxonomy: "0.5"
+contract: "0.4"
+principles: "0.5"
+taxonomy: "0.6"
 skills:
   data-modeling:
     capabilities: [C1, C2, C3, C4, C5, C6, C7]
     rule_prefixes: [DM-S, DM-T]
-    nodes: [domain.contexts, tactical.aggregates, tactical.persistence]
+    nodes: [domain.contexts, tactical.aggregates, persistence.data-access]
   writing-guide:
     capabilities: [C1]
     nodes: []

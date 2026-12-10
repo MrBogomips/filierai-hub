@@ -1,14 +1,15 @@
 name: filierai-hub conformance
 description: >-
   Run the FilierAI suite conformance checks of this hub release on the calling repository:
-  a domain plugin (mode: plugin) or a generated copy of the taxonomy (mode: taxonomy-copy).
+  a domain plugin (mode: plugin), a generated copy of the taxonomy (mode: taxonomy-copy)
+  or the execution traces a plugin wrote (mode: traces).
 branding:
   icon: check-square
   color: green
 
 inputs:
   mode:
-    description: "What to check: `plugin` or `taxonomy-copy`."
+    description: "What to check: `plugin`, `taxonomy-copy` or `traces`."
     required: false
     default: plugin
   root:
@@ -17,6 +18,10 @@ inputs:
     default: "."
   taxonomy-path:
     description: "Taxonomy copy folder, relative to root (mode: taxonomy-copy)."
+    required: false
+    default: ""
+  traces-path:
+    description: "Trace file or folder, relative to root (mode: traces)."
     required: false
     default: ""
   python-version:
@@ -53,6 +58,7 @@ runs:
         ROOT_INPUT: ${{ inputs.root }}
         ROOT: ${{ github.workspace }}/${{ inputs.root }}
         TAXONOMY_PATH: ${{ inputs.taxonomy-path }}
+        TRACES_PATH: ${{ inputs.traces-path }}
       run: |
         hub() { "$HUB_PYTHON" -m filierai_hub.cli "$@"; }
         case "$ROOT_INPUT" in
@@ -69,8 +75,15 @@ runs:
             fi
             hub check taxonomy-copy --root "$ROOT" --path "$TAXONOMY_PATH"
             ;;
+          traces)
+            if [ -z "$TRACES_PATH" ]; then
+              echo "::error::traces-path is required with mode: traces"
+              exit 2
+            fi
+            hub check traces --root "$ROOT" --path "$TRACES_PATH"
+            ;;
           *)
-            echo "::error::unknown mode '$MODE': use plugin or taxonomy-copy"
+            echo "::error::unknown mode '$MODE': use plugin, taxonomy-copy or traces"
             exit 2
             ;;
         esac

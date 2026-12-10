@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/trace-event.schema.json",
+  "title": "One event of a plugin's execution trace: one line of <plugin>.jsonl (contract 0.4, C9)",
+  "description": "Written at the end of a run of a skill or a script. Unknown fields are allowed and ignored.",
+  "type": "object",
+  "required": [
+    "plugin",
+    "version",
+    "start",
+    "duration_ms",
+    "outcome"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "skill"
+      ]
+    },
+    {
+      "required": [
+        "script"
+      ]
+    }
+  ],
+  "properties": {
+    "plugin": {
+      "description": "Name of the plugin, as in its manifest; also the name of the trace file.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "version": {
+      "description": "Version of the plugin that ran.",
+      "type": "string",
+      "minLength": 1
+    },
+    "skill": {
+      "description": "Folder name of the skill that ran, or that the script ran for.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "script": {
+      "description": "Path of the script that ran, relative to the plugin root, with / as the separator.",
+      "type": "string",
+      "pattern": "^[^/\\\\][^\\\\]*$"
+    },
+    "start": {
+      "description": "When the run started: UTC, as YYYY-MM-DDThh:mm:ssZ, with optional fractional seconds.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "duration_ms": {
+      "description": "How long the run took, in whole milliseconds.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "outcome": {
+      "$ref": "#/$defs/outcome"
+    },
+    "phases": {
+      "description": "Optional breakdown of the run, in order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "duration_ms"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcome": {
+            "$ref": "#/$defs/outcome"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "outcome": {
+      "description": "ok: ran and succeeded. failed: ran and did not succeed. not_run: could not run.",
+      "enum": [
+        "ok",
+        "failed",
+        "not_run"
+      ]
+    }
+  }
+}

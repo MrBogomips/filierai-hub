@@ -13,7 +13,7 @@ def write_decl(root: Path, text: str) -> None:
     (root / "filierai.yml").write_text(text, encoding="utf-8")
 
 
-BASE = 'contract: "0.3"\nprinciples: "0.3"\ntaxonomy: "0.5"\n'
+BASE = 'contract: "0.4"\nprinciples: "0.5"\ntaxonomy: "0.6"\n'
 
 
 def test_conformant_declaration_passes(plugin):
@@ -43,7 +43,7 @@ def test_invalid_yaml_fails(plugin):
 
 def test_unquoted_version_fails_with_hint(plugin):
     root = plugin("empty")
-    write_decl(root, 'contract: 0.3\nprinciples: "0.3"\ntaxonomy: "0.5"\nskills: {}\n')
+    write_decl(root, 'contract: 0.4\nprinciples: "0.5"\ntaxonomy: "0.6"\nskills: {}\n')
     _, results = declaration.check(root)
     [result] = [r for r in results if r.check == "CONF-D1"]
     assert result.status is Status.FAIL
@@ -64,7 +64,7 @@ def test_version_mismatch_fails(plugin, field, check):
 
 def test_taxonomy_mismatch_skips_node_check(plugin):
     root = plugin("empty")
-    write_decl(root, BASE.replace('taxonomy: "0.5"', 'taxonomy: "0.4"') + "skills: {}\n")
+    write_decl(root, BASE.replace('taxonomy: "0.6"', 'taxonomy: "0.5"') + "skills: {}\n")
     _, results = declaration.check(root)
     assert statuses(results, "CONF-D5") == {Status.NOT_RUN}
 
@@ -75,6 +75,15 @@ def test_unknown_node_fails(plugin):
     write_decl(root, text)
     _, results = declaration.check(root)
     assert statuses(results, "CONF-D5") == {Status.FAIL}
+
+
+def test_retired_node_fails_and_names_its_replacement(plugin):
+    root = plugin()
+    write_decl(root, BASE + "skills:\n  writing-guide:\n    capabilities: [C1]\n    nodes: [tactical.persistence]\n")
+    _, results = declaration.check(root)
+    [result] = [r for r in results if r.check == "CONF-D5"]
+    assert result.status is Status.FAIL
+    assert "retired" in result.message and "persistence.data-access" in result.message
 
 
 def test_missing_skill_folder_fails(plugin):

@@ -1,5 +1,78 @@
 # Changelog
 
+## 0.3.0
+
+Contract 0.4, principles 0.5 and taxonomy 0.6. A plugin moving to this release:
+
+1. declares `contract: "0.4"`, `principles: "0.5"` and `taxonomy: "0.6"`, and regenerates its `PRINCIPLES.md`;
+2. replaces the retired taxonomy nodes in its declaration (table below);
+3. moves the values its scripts read from each tailoring file into the file's YAML front matter;
+4. where it can, writes execution traces and declares C9 for the skills that do.
+
+A consumer regenerates its taxonomy copy, stops asking the retired nodes and moves the answers already recorded for
+them.
+
+Principles 0.5:
+
+- New section "Visibility and efficiency", with two principles. Principles 1 to 16 are unchanged.
+- Principle 17: the plugin shows how it works. Where the harness names a place for traces, the plugin records the
+  runs of its skills and scripts there; without that place it writes nothing. Strongly recommended, not mandatory.
+- Principle 18: every verification is proportionate to the change it checks. Mandatory for the skills that plan or
+  run tests, CI, checks and scripts; a reviewer verifies it.
+- Principles 0.4 was never released by this hub: the copy goes from 0.3 to 0.5.
+
+Contract 0.4:
+
+- C1, tailoring: one form only. The values a script reads are the keys of the tailoring file's YAML front matter; a
+  block of keys and values in the body is no longer a tailoring format. A skill that finds its file in an earlier
+  form rewrites it, keeping every value.
+- C9, execution traces (new, optional, strongly recommended): the folder is named by the environment variable
+  `HARNESS_TRACE_DIR`; the plugin appends one JSON object per run to `<plugin>.jsonl`, with `plugin`, `version`,
+  `skill` or `script`, `start`, `duration_ms`, `outcome` and optional `phases`. The schema is
+  `spec/schemas/trace-event.schema.json`. With the variable unset the plugin writes nothing.
+- Section 12 (was 11), taxonomy nodes: a retired node keeps its file with `status: retired`, and `replaced_by` names
+  its replacement.
+- Section 13, proportionate verification: what principle 18 asks of a skill.
+- New document, [efficiency patterns](spec/efficiency-patterns.md): the six patterns `EFF-1` to `EFF-6` that apply
+  principle 18. A plugin's rules cite the patterns they realize by identifier.
+
+Taxonomy 0.6:
+
+- New first-level branch `persistence`, the fifth, with four nodes moved out of `tactical`. None of them has a skip
+  condition: a project stores data whatever its domain approach.
+
+  | Retired node | Replaced by |
+  |--------------|-------------|
+  | `tactical.persistence` | `persistence.data-access` |
+  | `tactical.concurrency` | `persistence.concurrency` |
+  | `tactical.orm` | `persistence.orm` |
+  | `tactical.database` | `persistence.database` |
+
+  Question, options and structural category are unchanged, so a recorded answer moves as it is.
+  `tactical.concurrency` and `tactical.database` were skipped when `domain.approach` was not DDD: such a project has
+  no answer to move, and answers the two new nodes as new questions.
+- `tactical` now holds the five domain-driven design nodes, `tactical.read-side` included, all skipped when
+  `domain.approach` is not DDD.
+- `operations.observability-stack` has a fourth option, `none`: a project without observability products closes the
+  node with a declared choice.
+- Eleven branches, one more than before, and 69 active second-level nodes, as before; the four retired nodes stay in the source and in the
+  generated copy, and are left out of the tables and counts.
+
+Checks:
+
+- `CONF-D5` fails on a retired node and names its replacement.
+- `CONF-C9`: a skill that declares C9 fails when no code file of the plugin names `HARNESS_TRACE_DIR`; otherwise the
+  events are reported as not run, because they are written at run time. When a plugin has skills and none declares
+  C9, the check reports a recommendation.
+- New outcome, recommendation (`ADVICE` in the text output, `recommendations` in the YAML output): something the
+  contract strongly recommends and the plugin lacks. It does not fail the run.
+- New command `filierai-hub check traces --path <file or folder>` and action mode `traces` (`CONF-V1`): every line
+  of a trace file is one event that matches the schema and names the plugin of the file.
+- The self-check verifies that a retired node is replaced by an active one and that no active node has a retired
+  parent or skip condition.
+
+Compatibility table: the rows of the first integration gate, for the plugin releases that follow contract 0.3.
+
 ## 0.2.0
 
 Contract 0.3, principles 0.3 and taxonomy 0.5. A plugin moving to this release declares `contract: "0.3"`,
