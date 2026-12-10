@@ -76,6 +76,13 @@ def test_blank_lines_and_crlf_are_not_allowed(tmp_path):
     assert len(failing(traces.check(tmp_path, "traces"))) == 2
 
 
+def test_phase_names_are_free_text(tmp_path):
+    event = {**EVENT, "phases": [{"name": "Read files", "duration_ms": 3}]}
+    assert failing(check(tmp_path, event)) == []
+    [result] = failing(check(tmp_path, {**EVENT, "phases": [{"name": "", "duration_ms": 3}]}))
+    assert result.check == "CONF-V1"
+
+
 def test_script_path_is_relative_with_forward_slashes(tmp_path):
     bad = [{**EVENT, "script": "skills\\adr\\x.py"}, {**EVENT, "script": "/abs/x.py"}]
     assert len(failing(check(tmp_path, *bad))) == 2

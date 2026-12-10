@@ -53,7 +53,7 @@ options.
 - On a node whose plugin or skill is planned and does not exist yet, the interview only asks the guiding question,
   records the choice and states that the method is missing. In this version such nodes are declared and not
   detailed beyond the second level.
-- Domain plugins: eng-skills (architecture, domain, code, tactical patterns, integration, testing), ui-skills (user
+- Domain plugins: eng-skills (architecture, domain, code, tactical patterns, persistence, integration, testing), ui-skills (user
   interface), sec-skills (security), ops-skills (platform and operations). The `cicd-pipelines` skill stays in
   eng-skills until ops-skills provides `delivery`.
 - Skip conditions live in the node. All of `tactical` is skipped when `domain.approach` is not DDD; all of
