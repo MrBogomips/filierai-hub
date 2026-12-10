@@ -11,7 +11,7 @@ import yaml
 from .data import versions
 from .frontmatter import schema_errors
 from .report import Result, failed, not_run, passed
-from .taxonomy import node_ids
+from .taxonomy import node_ids, retired_nodes
 from .textio import read_text
 
 FILE = "filierai.yml"
@@ -40,7 +40,7 @@ def load(root: Path) -> tuple[Declaration | None, list[Result]]:
         return None, [failed("CONF-D1", f"{FILE} is not a mapping", FILE)]
     errors = schema_errors(data, SCHEMA)
     if errors:
-        hint = ' (quote versions, e.g. contract: "0.3")' if any("is not of type 'string'" in e for e in errors) else ""
+        hint = ' (quote versions, e.g. contract: "0.4")' if any("is not of type 'string'" in e for e in errors) else ""
         return None, [failed("CONF-D1", f"schema: {e}{hint}", FILE) for e in errors]
     return Declaration(data), [passed("CONF-D1", f"{FILE} matches the schema")]
 
@@ -72,12 +72,16 @@ def _check_nodes(decl: Declaration, taxonomy_ok: bool) -> list[Result]:
     if not taxonomy_ok:
         return [not_run("CONF-D5", "declared taxonomy version differs from the hub's: nodes not checked")]
     known = node_ids()
+    retired = retired_nodes()
     out = []
     for skill, entry in decl.skills.items():
         for node in entry.get("nodes") or []:
-            if node not in known:
+            if node in retired:
+                moved = f"; declare {retired[node]} instead" if retired[node] else ""
+                out.append(failed("CONF-D5", f"skill {skill}: taxonomy node {node!r} is retired{moved}", FILE))
+            elif node not in known:
                 out.append(failed("CONF-D5", f"skill {skill}: unknown taxonomy node {node!r}", FILE))
-    return out or [passed("CONF-D5", "every declared node exists in the taxonomy")]
+    return out or [passed("CONF-D5", "every declared node is an active node of the taxonomy")]
 
 
 def _check_skill_folders(root: Path, decl: Declaration) -> list[Result]:

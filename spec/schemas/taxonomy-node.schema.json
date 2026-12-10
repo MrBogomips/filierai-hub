@@ -90,7 +90,7 @@
       }
     },
     "structural_category": {
-      "description": "Structural category of the node (contract, section 11), or null.",
+      "description": "Structural category of the node (contract, section 12), or null.",
       "enum": [
         "transaction-boundaries",
         "consistency-ordering",
@@ -138,10 +138,19 @@
       "format": "date"
     },
     "status": {
+      "description": "A retired node keeps its file and its identifier, which is never reused. Absent means active.",
       "enum": [
         "active",
         "retired"
       ]
+    },
+    "replaced_by": {
+      "description": "On a retired node: the active node that replaces it, or null when nothing does.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z]+(\\.[a-z0-9]+(-[a-z0-9]+)*)*$"
     }
   },
   "allOf": [

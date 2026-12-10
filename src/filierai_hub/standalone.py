@@ -61,7 +61,7 @@ def _names_consumer(text: str) -> bool:
     return bool(CONSUMER_RE.search(ALLOWED_TOKENS.sub("", text)))
 
 
-def _decode(data: bytes) -> str | None:
+def decode(data: bytes) -> str | None:
     """Decode text in UTF-8, UTF-16 with a byte order mark, or a single-byte encoding.
 
     Returns None for binary content: NUL bytes without a UTF-16 byte order mark.
@@ -93,7 +93,7 @@ def check_names(root: Path, excluded: set[str]) -> list[Result]:
         if path.stat().st_size > MAX_BYTES:
             unread.append(rel)
             continue
-        text = _decode(path.read_bytes())
+        text = decode(path.read_bytes())
         if text is None:
             continue  # binary file
         for number, line in enumerate(text.splitlines(), start=1):

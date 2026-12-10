@@ -19,7 +19,7 @@ def nodes():
 
 
 def second_level(nodes):
-    return [n for n in nodes if n["level"] == 2]
+    return [n for n in nodes if n["level"] == 2 and n.get("status") != "retired"]
 
 
 def test_source_is_valid():
@@ -28,7 +28,7 @@ def test_source_is_valid():
 
 def test_counts(nodes):
     l2 = second_level(nodes)
-    assert sum(n["level"] == 1 for n in nodes) == 10
+    assert sum(n["level"] == 1 for n in nodes) == 11
     assert len(l2) == 69
     assert Counter(n["type"] for n in l2) == {"ABB": 55, "SBB": 14}
     assert sum(n["structural"] for n in l2) == 24
@@ -39,6 +39,7 @@ def test_counts(nodes):
 def test_scope_follows_branch(nodes):
     expected = {
         "architecture": "architecture", "domain": "architecture", "code": "backend", "tactical": "backend",
+        "persistence": "backend",
         "integration": "integration", "testing": "integration", "frontend": "frontend",
         "platform": "platform", "operations": "platform", "security": "security",
     }
@@ -50,8 +51,9 @@ def test_scope_follows_branch(nodes):
 def test_skip_conditions(nodes):
     by_id = {n["id"]: n for n in nodes}
     assert by_id["tactical.aggregates"]["skip_if"] == ["domain.approach != ddd"]
-    assert by_id["tactical.persistence"]["skip_if"] == []
-    assert by_id["tactical.orm"]["skip_if"] == []
+    assert by_id["tactical.read-side"]["skip_if"] == ["domain.approach != ddd"]
+    for node in ("data-access", "concurrency", "orm", "database"):
+        assert by_id[f"persistence.{node}"]["skip_if"] == []
     assert by_id["frontend.kit"]["skip_if"] == ["frontend == none"]
 
 
@@ -59,7 +61,7 @@ def test_generate_and_check_copy(tmp_path: Path):
     taxonomy.write_copy(tmp_path / "taxonomy")
     index = yaml.safe_load((tmp_path / "taxonomy" / "index.yml").read_text())
     assert index["generated_from"] == {"hub": versions().hub, "taxonomy": versions().taxonomy}
-    assert len(index["nodes"]) == 79
+    assert len(index["nodes"]) == 84  # 11 branches, 69 nodes, 4 retired
     assert failing(taxonomy.check_copy(tmp_path, "taxonomy")) == []
 
 
@@ -178,3 +180,50 @@ def test_structural_nodes_and_categories(nodes):
     assert counts == {None: 45, "transaction-boundaries": 6, "consistency-ordering": 6, "public-contracts": 4,
                       "data-schema": 2, "security-authorization": 6}
 
+
+
+RETIRED = {
+    "tactical.persistence": "persistence.data-access",
+    "tactical.concurrency": "persistence.concurrency",
+    "tactical.orm": "persistence.orm",
+    "tactical.database": "persistence.database",
+}
+
+
+def test_retired_nodes_keep_their_file_and_point_to_their_replacement(nodes):
+    by_id = {n["id"]: n for n in nodes}
+    assert taxonomy.retired_nodes() == RETIRED
+    for old, new in RETIRED.items():
+        assert by_id[old]["status"] == "retired"
+        assert by_id[new]["options"] == by_id[old]["options"]
+        assert by_id[new]["structural_category"] == by_id[old]["structural_category"]
+    assert not RETIRED.keys() & taxonomy.node_ids()
+
+
+def test_tables_leave_retired_nodes_out():
+    tables = taxonomy.render_tables()
+    assert "`persistence.data-access`" in tables
+    assert "`tactical.persistence`" not in tables
+
+
+def test_observability_stack_can_be_none(nodes):
+    by_id = {n["id"]: n for n in nodes}
+    assert "none" in by_id["operations.observability-stack"]["options"]
+
+
+def test_a_retired_node_must_be_replaced_by_an_active_node():
+    docs = [_doc("a.b", status="retired", replaced_by="a.x"), _doc("a.c", status="retired", replaced_by="a.b"),
+            _doc("a.d", replaced_by="a.e"), _doc("a.e")]
+    assert taxonomy.retirement_errors(docs) == [
+        "a.b.md: replaced_by 'a.x' is not an active node",
+        "a.c.md: replaced_by 'a.b' is not an active node",
+        "a.d.md: replaced_by is set on a node that is not retired",
+    ]
+
+
+def test_an_active_node_must_not_lean_on_a_retired_one():
+    docs = [_doc("a", status="retired"), _doc("a.b", parent="a"), _doc("a.c", skip_if=["a == none"])]
+    assert taxonomy.retirement_errors(docs) == [
+        "a.b.md: parent 'a' is retired",
+        "a.c.md: skip_if refers to retired node 'a'",
+    ]

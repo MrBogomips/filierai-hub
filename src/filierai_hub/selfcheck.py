@@ -23,6 +23,7 @@ SCENARIO_SECTIONS = (
 
 def _scenario_errors(known: set[str]) -> list[str]:
     errors: list[str] = []
+    retired = taxonomy.retired_nodes()
     ids = set()
     docs = []
     for path in sorted((spec_dir() / "scenarios").glob("*.md")):
@@ -40,7 +41,9 @@ def _scenario_errors(known: set[str]) -> list[str]:
         if headings != list(SCENARIO_SECTIONS):
             errors.append(f"{path.name}: sections must be, in order: {', '.join(SCENARIO_SECTIONS)}")
         for node in (doc.header.get("taxonomy") or {}):
-            if node not in known:
+            if node in retired:
+                errors.append(f"{path.name}: taxonomy node {node!r} is retired; use {retired[node]!r}")
+            elif node not in known:
                 errors.append(f"{path.name}: unknown taxonomy node {node!r}")
     for doc in docs:
         for dep in (doc.header.get("depends_on") or []):
@@ -66,6 +69,7 @@ def _version_errors() -> list[str]:
         "contract.md": f"Contract version {v.contract}.",
         "principles.md": f"Principles version {v.principles}.",
         "taxonomy/README.md": f"Taxonomy version {v.taxonomy}.",
+        "efficiency-patterns.md": f"Part of contract {v.contract}.",
     }
     errors = []
     for rel, marker in expected.items():

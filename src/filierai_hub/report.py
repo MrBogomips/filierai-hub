@@ -16,6 +16,7 @@ class Status(str, Enum):
     FAIL = "fail"
     NOT_RUN = "not_run"
     DEVIATION = "deviation"  # a failure the plugin declared in known_deviations: reported, not failing
+    RECOMMENDED = "recommended"  # something the contract strongly recommends and the plugin lacks: reported, not failing
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,10 @@ def deviation(check: str, message: str, where: str | None = None) -> Result:
     return Result(check, Status.DEVIATION, message, where)
 
 
+def recommended(check: str, message: str) -> Result:
+    return Result(check, Status.RECOMMENDED, message)
+
+
 def has_failures(results: Iterable[Result]) -> bool:
     return any(r.status is Status.FAIL for r in results)
 
@@ -52,7 +57,8 @@ def exit_code(results: Iterable[Result]) -> int:
     return 1 if has_failures(results) else 0
 
 
-_LABEL = {Status.PASS: "PASS", Status.FAIL: "FAIL", Status.NOT_RUN: "NOT RUN", Status.DEVIATION: "KNOWN"}
+_LABEL = {Status.PASS: "PASS", Status.FAIL: "FAIL", Status.NOT_RUN: "NOT RUN", Status.DEVIATION: "KNOWN",
+          Status.RECOMMENDED: "ADVICE"}
 
 
 def render_text(results: list[Result], header: str) -> str:
@@ -63,8 +69,10 @@ def render_text(results: list[Result], header: str) -> str:
     fails = sum(r.status is Status.FAIL for r in results)
     skipped = sum(r.status is Status.NOT_RUN for r in results)
     known = sum(r.status is Status.DEVIATION for r in results)
+    advice = sum(r.status is Status.RECOMMENDED for r in results)
     verdict = "FAILED" if fails else "PASSED"
-    lines += ["", f"Result: {verdict} ({fails} failed, {skipped} not run, {known} known deviations)"]
+    counts = f"{fails} failed, {skipped} not run, {known} known deviations, {advice} recommendations"
+    lines += ["", f"Result: {verdict} ({counts})"]
     return "\n".join(lines) + "\n"
 
 
@@ -93,5 +101,6 @@ def render_yaml(results: list[Result]) -> str:
             for r in results
             if r.status is Status.DEVIATION
         ],
+        "recommendations": [{"rule": r.check, "message": r.message} for r in results if r.status is Status.RECOMMENDED],
     }
     return yaml.safe_dump(block, sort_keys=False, allow_unicode=True)

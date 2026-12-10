@@ -23,10 +23,11 @@ def test_copy_header_states_versions():
     assert lines[1] == f"Principles version: {v.principles}"
 
 
-def test_portable_text_has_sixteen_principles_and_no_consumer_name():
+def test_portable_text_has_eighteen_principles_and_no_consumer_name():
     text = principles.portable_text()
     numbered = [line for line in text.splitlines() if re.match(r"^\d+\. ", line)]
-    assert len(numbered) == 16
+    assert len(numbered) == 18
+    assert "## Visibility and efficiency" in text
     assert "filierai" not in text.lower()
 
 

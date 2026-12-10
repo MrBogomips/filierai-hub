@@ -11,8 +11,9 @@ what they need at run time.
 |------|------|
 | `spec/contract.md` | interface contract (normative) |
 | `spec/principles.md` | common principles; the part between the `portable` markers is what plugins copy |
+| `spec/efficiency-patterns.md` | efficiency patterns `EFF-n` that apply principle 18; versioned with the contract |
 | `spec/taxonomy/` | taxonomy: one file per node, plus `README.md` with the rules and generated tables |
-| `spec/schemas/` | JSON Schemas: declaration file, taxonomy node, scenario card |
+| `spec/schemas/` | JSON Schemas: declaration file, list of checks, trace event, taxonomy node, scenario card |
 | `spec/scenarios/` | scenario cards, one file per scenario |
 | `spec/compatibility.md` | which plugin version follows which contract version |
 | `src/filierai_hub/` | the `filierai-hub` command: checks and generators |
@@ -39,7 +40,8 @@ plugins) is never edited by hand: regenerate it.
 - Every change to the principles, the contract or the taxonomy is a pull request that states the decision behind it
   and lists the plugins it affects. The maintainer of the suite approves it. The compatibility table is updated in
   the same pull request.
-- Taxonomy node identifiers are never reused. A retired node keeps its file with `status: retired`.
+- Taxonomy node identifiers are never reused. A retired node keeps its file with `status: retired` and names its
+  replacement in `replaced_by`.
 - Unknown fields in any file are preserved and ignored.
 
 ## Development

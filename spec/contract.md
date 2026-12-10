@@ -1,6 +1,6 @@
 # Interface contract of the domain plugins
 
-Contract version 0.3.
+Contract version 0.4.
 
 This contract fixes what a domain plugin exposes to whoever consumes its outputs. It was extracted from a real
 engineering plugin and tried on the design of a user interface plugin. It stays at 0.x until two real plugins
@@ -11,10 +11,11 @@ The contract does not name any consumer: it speaks of "the consumer" (principle 
 
 ## 1. How to read it
 
-- **Capabilities.** The contract is a list of capabilities, C1 to C8. A plugin declares which ones it realizes
+- **Capabilities.** The contract is a list of capabilities, C1 to C9. A plugin declares which ones it realizes
   (section 10).
 - **Mandatory or optional.** C1 and C8 apply to every plugin. The others apply to the skills that declare them: a
-  technical writing skill has no rules with identifiers and must not pretend to.
+  technical writing skill has no rules with identifiers and must not pretend to. C9 is optional and strongly
+  recommended (principle 17).
 - **Per skill, not per plugin.** A plugin has several skills, and each realizes its own capabilities.
 - **Levels.** "Must" is a condition of conformance. "May" is allowed. Whatever the contract does not name is free.
 
@@ -39,9 +40,25 @@ Each skill keeps the project's choices in a file of its own.
 
 - **Must.** One file per skill, in a folder of the plugin inside the project (`.<plugin>/<skill>.md`), created by the
   skill at first use and written only by it. A reviewer neither creates nor writes it.
-- **Must.** Values read by a script sit in a delimited block of keys and values, with stable keys.
+- **Must.** The values a script reads are the keys of the file's YAML front matter, with stable keys. This is the
+  only form: a block of keys and values in the body of the file is not a tailoring format.
+
+```markdown
+---
+adr_dir: docs/adr                    # keys of the skill's own, documented by the skill
+statuses: [proposed, accepted, superseded]
+---
+
+## Notes
+
+Prose for people: what the keys cannot say.
+```
+
+- **Must.** The skill preserves the keys it does not know (principle 12).
+- **Must.** A skill that finds its file in an earlier form rewrites it in this one, keeping every value, and tells
+  the person.
 - **Must.** Tailoring chooses variants; it does not waive rules (C6).
-- **May.** Prose sections for notes.
+- **May.** A body in Markdown after the front matter, for notes. Nothing in it is read by a script.
 
 ## 4. C2 · Rules with identifier and severity
 
@@ -53,7 +70,8 @@ Each skill keeps the project's choices in a file of its own.
 - **Must.** For each rule, in fields separate from the text: where it applies and where it does not; the variants
   tailoring may choose; how it is verified, with an executable check or with the criterion for the reviewer
   (principles 10 and 13).
-- **May.** A rule cites a rule of another catalog by identifier, without repeating it.
+- **May.** A rule cites a rule of another catalog by identifier, without repeating it. In the same way it cites the
+  efficiency patterns it realizes, `EFF-1` to `EFF-6` (section 13).
 
 ## 5. C3 · Pattern cards and code references
 
@@ -144,14 +162,14 @@ A file at the plugin root, named `filierai.yml`. Its schema is
 [`schemas/filierai.schema.json`](schemas/filierai.schema.json).
 
 ```yaml
-contract: "0.3"            # contract version the plugin follows
-principles: "0.3"          # version of the principles it carries in copy
-taxonomy: "0.5"            # taxonomy version the nodes refer to
+contract: "0.4"            # contract version the plugin follows
+principles: "0.5"          # version of the principles it carries in copy
+taxonomy: "0.6"            # taxonomy version the nodes refer to
 skills:
   ddd-architect:
-    capabilities: [C1, C2, C3, C4, C5, C6, C7]
+    capabilities: [C1, C2, C3, C4, C5, C6, C7, C9]
     rule_prefixes: [DDD-S, DDD-T]
-    nodes: [domain.contexts, tactical.aggregates, tactical.persistence]
+    nodes: [domain.contexts, tactical.aggregates, persistence.data-access]
   technical-writing:
     capabilities: [C1]
     nodes: []
@@ -173,10 +191,55 @@ known_deviations:          # declared capabilities not met in full yet; omit whe
   declared capability requires, principles copy equal to the source, and the "works on its own" scenario.
 - **Must.** The plugin does not depend on whoever consumes its outputs and does not know their name (principle 15).
 
-## 11. Taxonomy nodes: structural categories and options
+## 11. C9 · Execution traces (optional, strongly recommended)
+
+A plugin shows how it works (principle 17): where the harness names a place for traces, the plugin's skills and
+scripts record their runs there. The traces let the harness be measured over time. The plugin only writes them:
+collecting, keeping and reading them belongs to whoever set the place.
+
+- **Must.** The place is the folder named by the environment variable `HARNESS_TRACE_DIR`, an absolute path. When
+  the variable is unset or empty, the plugin writes no trace and creates no file.
+- **Must.** The plugin appends its events to `<plugin>.jsonl` in that folder, where `<plugin>` is the name in the
+  plugin's manifest. It creates the folder and the file when they are missing, and never rewrites or deletes events
+  that are already there.
+- **Must.** The file is JSON Lines in UTF-8: one event per line, each a JSON object, each line ended by a line feed.
+  An event is written whole, with one append, at the end of the run it describes.
+- **Must.** An event has these fields. Its schema is
+  [`schemas/trace-event.schema.json`](schemas/trace-event.schema.json).
+
+  | Field | Value |
+  |-------|-------|
+  | `plugin` | name of the plugin, as in its manifest |
+  | `version` | version of the plugin that ran |
+  | `skill` | folder name of the skill that ran, or that the script ran for |
+  | `script` | path of the script that ran, relative to the plugin root |
+  | `start` | when the run started, in UTC: `YYYY-MM-DDThh:mm:ssZ`, with optional fractional seconds |
+  | `duration_ms` | how long it took, in whole milliseconds |
+  | `outcome` | `ok` (ran and succeeded), `failed` (ran and did not succeed) or `not_run` (could not run) |
+  | `phases` | optional: the steps of the run, in order, each with `name`, `duration_ms` and an optional `outcome` |
+
+  An event names a `skill`, a `script`, or both: a script that runs for a skill names both.
+
+```json
+{"plugin": "eng-skills", "version": "0.12.0", "skill": "adr", "script": "skills/adr/scripts/adr_index.py", "start": "2026-12-10T09:30:00Z", "duration_ms": 412, "outcome": "ok"}
+{"plugin": "eng-skills", "version": "0.12.0", "skill": "ddd-architect", "start": "2026-12-10T09:31:07.250Z", "duration_ms": 184000, "outcome": "ok", "phases": [{"name": "survey", "duration_ms": 61000}, {"name": "review", "duration_ms": 123000, "outcome": "ok"}]}
+```
+
+- **Must.** `not_run` is never written as `ok` (principle 5).
+- **Must.** Writing a trace never changes what the skill or the script does: a trace that cannot be written is
+  dropped, and the exit status and the output stay the same.
+- **Must.** An event holds names, times and outcomes only: no content of the project, no secrets, no personal data.
+- **May.** A plugin adds fields of its own to an event. Whoever reads the traces ignores the fields it does not know
+  (principle 12).
+- **Conformance.** A plugin none of whose skills declares C9 conforms: the checks report a recommendation and do not
+  fail. A skill that declares C9 belongs to a plugin that reads the variable. The events are written at run time:
+  the plugin's CI checks them by running a script with the variable set and then
+  `filierai-hub check traces --path <folder>`.
+
+## 12. Taxonomy nodes: structural categories, options and retired nodes
 
 The taxonomy has its own version and its own node format (`schemas/taxonomy-node.schema.json`). This section fixes
-the two values of a node that a plugin and the consumer both read.
+the values of a node that a plugin and the consumer both read.
 
 - **Structural categories.** A node that usually falls in a structural category names one in
   `structural_category`, from this closed list:
@@ -197,8 +260,23 @@ the two values of a node that a plugin and the consumer both read.
   condition on a node with options compares with one of them.
 - **May.** A plugin records, in its own decisions, a choice outside the options of a node. The node's options do not
   limit the project's choices: they fix the identifiers the interview and the reports use.
+- **Retired nodes.** A node that leaves the taxonomy keeps its file, with `status: retired`, and its identifier is
+  never reused. `replaced_by` names the node that takes its place, when there is one. A plugin does not list a
+  retired node in its declaration. The consumer does not ask a retired node, and moves an answer already recorded
+  for it to the node in `replaced_by`.
 
-## 12. Contract versions
+## 13. Proportionate verification (principle 18)
+
+Principle 18 is mandatory for the skills that plan or run tests, CI, checks and scripts.
+
+- **Must.** Such a skill sizes every verification to the change it checks, and says where the full verification
+  runs: a reduced verification moves the full one, it does not remove it.
+- **Must.** The skill applies the [efficiency patterns](efficiency-patterns.md), `EFF-1` to `EFF-6`, that fit its
+  domain, and its rules cite the patterns they realize by identifier (C2).
+- **Verification.** No conformance check verifies this section: a reviewer does (principle 13), with the patterns as
+  the criterion.
+
+## 14. Contract versions
 
 - In 0.x every minor version may be incompatible. From 1.0 semver applies.
 - Adding an optional capability or an optional field is a minor change.

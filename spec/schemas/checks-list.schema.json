@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/checks-list.schema.json",
-  "title": "Front matter of a skill's list of executable checks (skills/<skill>/references/checks.md, contract 0.3, C7)",
+  "title": "Front matter of a skill's list of executable checks (skills/<skill>/references/checks.md, contract 0.4, C7)",
   "description": "Unknown fields are allowed and ignored.",
   "type": "object",
   "required": [

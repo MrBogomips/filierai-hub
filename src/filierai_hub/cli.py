@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import capabilities, declaration, principles, selfcheck, standalone, taxonomy
+from . import capabilities, declaration, principles, selfcheck, standalone, taxonomy, traces
 from .data import versions
 from .report import Result, exit_code, render_text, render_yaml
 
@@ -49,6 +49,13 @@ def cmd_check_taxonomy_copy(args: argparse.Namespace) -> int:
     v = versions()
     results = taxonomy.check_copy(args.root, args.path)
     header = f"filierai-hub {v.hub} · taxonomy copy (taxonomy {v.taxonomy}) · {args.root / args.path}"
+    return _emit(results, header, args.format)
+
+
+def cmd_check_traces(args: argparse.Namespace) -> int:
+    v = versions()
+    results = traces.check(args.root, args.path)
+    header = f"filierai-hub {v.hub} · execution traces (contract {v.contract}) · {args.root / args.path}"
     return _emit(results, header, args.format)
 
 
@@ -99,6 +106,12 @@ def build_parser() -> argparse.ArgumentParser:
     copy.add_argument("--path", type=_relative, required=True, help="copy folder, relative to the root")
     copy.add_argument("--format", choices=("text", "yaml"), default="text")
     copy.set_defaults(func=cmd_check_taxonomy_copy)
+
+    tr = check.add_parser("traces", help="check execution traces written by a plugin")
+    tr.add_argument("--root", type=_root, default=Path.cwd(), help="repository root (default: current folder)")
+    tr.add_argument("--path", type=_relative, required=True, help="trace file or folder, relative to the root")
+    tr.add_argument("--format", choices=("text", "yaml"), default="text")
+    tr.set_defaults(func=cmd_check_traces)
 
     gen = sub.add_parser("generate", help="generate copies").add_subparsers(dest="target", required=True)
     gp = gen.add_parser("principles", help="write the principles copy for a plugin")

@@ -1,6 +1,6 @@
 # Common principles of the domain plugins
 
-Principles version 0.3.
+Principles version 0.5.
 
 Every domain plugin of the suite carries a copy of the text between the two markers below, generated from a release
 of this hub with the hub version written in it, and verifies the copy in its own CI. Generate it with
@@ -8,6 +8,13 @@ of this hub with the hub version written in it, and verifies the copy in its own
 
 The text does not name any consumer of the plugins' outputs: a domain plugin does not know who reads them
 (principle 15).
+
+How binding the last two principles are:
+
+- Principle 17 is strongly recommended, not mandatory. The [contract](contract.md) fixes the format of the traces
+  (capability C9), and the conformance checks report a plugin that writes none without failing it.
+- Principle 18 is mandatory for the skills that plan or run tests, CI, checks and scripts. No automatic check
+  verifies it: a reviewer does. The [efficiency patterns](efficiency-patterns.md) say how to apply it.
 
 <!-- portable:begin -->
 # Plugin principles
@@ -55,4 +62,13 @@ other tools and agents can use without asking for explanations.
 16. **The plugin steers the model; it does not teach it what it can already do.** Content enters the plugin only if
     it fixes a choice, makes the outputs repeatable and comparable, or fills a gap in the model that was observed and
     documented. What the model increasingly does well on its own, the plugin does not repeat.
+
+## Visibility and efficiency
+
+17. **The plugin shows how it works.** Where the harness names a place for traces, the plugin records there the runs
+    of its skills and scripts: its own version, the duration, the outcome and, where useful, the phases, in a public
+    format. The traces serve to measure over time the harness that uses the plugin, and to find where to improve it.
+    Without that place the plugin writes nothing.
+18. **Every verification is proportionate to the change it checks.** What is saved is computation and model work,
+    not quality: the full verification does not disappear, it moves to where the risk calls for it.
 <!-- portable:end -->
