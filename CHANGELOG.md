@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.1
+
+Scenario cards and the compatibility rows of the second integration gate. Contract 0.4, principles 0.5 and taxonomy
+0.6 are unchanged: a plugin pinned to 0.3.0 has nothing to do, and moving its pin regenerates only the hub version in
+its principles copy.
+
+- New scenario cards, all `planned`: V2, internal help desk (.NET in Transaction Script by vertical slice, with a React
+  and TypeScript single-page application in the same repository); V3, library lending (modular monolith in Java with
+  Spring Boot and Spring Modulith); V6, purchase requests with approvals (an enterprise brownfield in Java with Spring
+  Boot, written without FilierAI).
+- There is no V4 card: that number belonged to a case withdrawn before it had one, and it is not reused.
+- Scenario card schema: new optional field `stack`, the languages and frameworks of the reference project. V1 now
+  declares it. Cards without it stay valid.
+- Compatibility table: rows of gate I2, with filierai 0.2.0, eng-skills 0.12.0, and ui-skills, sec-skills and
+  ops-skills 0.2.0, on contract 0.4, principles 0.5 and taxonomy 0.6.
+
 ## 0.3.0
 
 Contract 0.4, principles 0.5 and taxonomy 0.6. A plugin moving to this release:

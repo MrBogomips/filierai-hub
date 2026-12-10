@@ -9,6 +9,13 @@
     "id": {"type": "string", "pattern": "^v[0-9]+(-[a-z0-9]+)+$"},
     "variant": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
     "repository": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "stack": {
+      "description": "Languages and frameworks the reference project is built with, lowercase and hyphenated.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "status": {"enum": ["planned", "building", "reference", "retired"]},
     "taxonomy": {
       "description": "Answers to the taxonomy nodes that tell the variants apart, keyed by node or branch id.",
