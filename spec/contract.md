@@ -202,7 +202,8 @@ collecting, keeping and reading them belongs to whoever set the place.
 - **Must.** The plugin appends its events to `<plugin>.jsonl` in that folder, where `<plugin>` is the `name` in the
   plugin's manifest, `.claude-plugin/plugin.json`. It creates the folder and the file when they are missing, and
   never rewrites or deletes events that are already there.
-- **Must.** The file is JSON Lines in UTF-8: one event per line, each a JSON object, each line ended by a line feed.
+- **Must.** The file is JSON Lines in UTF-8: one event per line, each a JSON object, each line ended by a line feed
+  alone, on every platform: a writer on Windows opens the file so that no carriage return is added.
   An event is written at the end of the run it describes, whole and with its line feed, in a single write on a file
   opened for appending: runs in parallel then do not mix their lines.
 - **Must.** An event has these fields. Its schema is

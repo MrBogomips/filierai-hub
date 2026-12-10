@@ -23,7 +23,8 @@ EVENT = {
 def write(folder: Path, *events, name: str = "sample-skills.jsonl") -> Path:
     folder.mkdir(exist_ok=True)
     lines = [e if isinstance(e, str) else json.dumps(e) for e in events]
-    (folder / name).write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+    # bytes, not text: on Windows a text write would turn every line feed into CRLF
+    (folder / name).write_bytes("".join(line + "\n" for line in lines).encode("utf-8"))
     return folder
 
 
