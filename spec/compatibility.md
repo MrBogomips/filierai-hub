@@ -13,6 +13,11 @@ The coordinating plugin consumes the contract and declares none: its row has no 
 | sec-skills | 0.1.0 | 0.3 | 0.3 | 0.5 | 0.2.0 | I1 | 2026-12-10 |
 | ops-skills | 0.1.0 | 0.3 | 0.3 | 0.5 | 0.2.0 | I1 | 2026-12-10 |
 | filierai | 0.1.0 | — | 0.3 | 0.5 | 0.2.0 | I1 | 2026-12-10 |
+| eng-skills | 0.12.0 | 0.4 | 0.5 | 0.6 | 0.3.0 | I2 | 2026-12-10 |
+| ui-skills | 0.2.0 | 0.4 | 0.5 | 0.6 | 0.3.0 | I2 | 2026-12-10 |
+| sec-skills | 0.2.0 | 0.4 | 0.5 | 0.6 | 0.3.0 | I2 | 2026-12-10 |
+| ops-skills | 0.2.0 | 0.4 | 0.5 | 0.6 | 0.3.0 | I2 | 2026-12-10 |
+| filierai | 0.2.0 | — | 0.5 | 0.6 | 0.3.0 | I2 | 2026-12-10 |
 
-Contract 0.4, principles 0.5 and taxonomy 0.6 come with hub release 0.3.0. No plugin release follows them yet: their
-rows are added when the gate of the increment that adopts them closes.
+Contract 0.4, principles 0.5 and taxonomy 0.6 come with hub release 0.3.0. The releases of gate I2 follow them, and
+each of the five installs cleanly. Hub release 0.3.1 changes none of the three: a plugin pinned to 0.3.0 keeps passing.

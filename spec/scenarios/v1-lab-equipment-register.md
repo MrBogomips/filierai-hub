@@ -2,6 +2,7 @@
 id: v1-lab-equipment-register
 variant: layered-crud-backend
 repository: filierai-ref-crud
+stack: [dotnet]
 status: building
 taxonomy:
   architecture.style: monolith
