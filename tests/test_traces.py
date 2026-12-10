@@ -75,6 +75,22 @@ def test_blank_lines_and_crlf_are_not_allowed(tmp_path):
     assert len(failing(traces.check(tmp_path, "traces"))) == 2
 
 
+def test_script_path_is_relative_with_forward_slashes(tmp_path):
+    bad = [{**EVENT, "script": "skills\\adr\\x.py"}, {**EVENT, "script": "/abs/x.py"}]
+    assert len(failing(check(tmp_path, *bad))) == 2
+
+
+def test_missing_final_line_feed_and_non_utf8_fail(tmp_path):
+    folder = tmp_path / "traces"
+    folder.mkdir()
+    (folder / "sample-skills.jsonl").write_bytes(json.dumps(EVENT).encode())
+    [result] = failing(traces.check(tmp_path, "traces"))
+    assert "line feed" in result.message
+    (folder / "sample-skills.jsonl").write_bytes(b"\xff\xfe\x00")
+    [result] = failing(traces.check(tmp_path, "traces"))
+    assert "UTF-8" in result.message
+
+
 def test_cli_check_traces(tmp_path, capsys):
     write(tmp_path / "traces", EVENT)
     assert main(["check", "traces", "--root", str(tmp_path), "--path", "traces"]) == 0

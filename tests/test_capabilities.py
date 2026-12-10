@@ -183,7 +183,10 @@ def test_c9_with_the_variable_read_is_not_run_never_passed(plugin):
     assert "check traces" in results[0].message
 
 
-def test_the_declaration_and_the_principles_copy_do_not_count_as_reading_the_variable(plugin):
+def test_the_declaration_and_documentation_do_not_count_as_reading_the_variable(plugin):
     root = plugin()
     declare(root, "writing-guide", "C1, C9", deviations="# HARNESS_TRACE_DIR\n")
+    (root / "README.md").write_text("Set HARNESS_TRACE_DIR to get traces.\n", encoding="utf-8")
+    (root / ".github").mkdir()
+    (root / ".github" / "ci.yml").write_text("env: {HARNESS_TRACE_DIR: traces}\n", encoding="utf-8")
     assert statuses(run(root), "CONF-C9") == {Status.FAIL}

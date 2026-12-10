@@ -40,9 +40,9 @@
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
     },
     "script": {
-      "description": "Path of the script that ran, relative to the plugin root.",
+      "description": "Path of the script that ran, relative to the plugin root, with / as the separator.",
       "type": "string",
-      "minLength": 1
+      "pattern": "^[^/\\\\][^\\\\]*$"
     },
     "start": {
       "description": "When the run started: UTC, as YYYY-MM-DDThh:mm:ssZ, with optional fractional seconds.",

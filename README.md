@@ -126,7 +126,7 @@ filierai-hub check traces --root . --path traces
 | `CONF-C2` | the skill's rule catalog exists and has at least one rule for each declared prefix |
 | `CONF-C3` | the skill's pattern index exists, with at least one card, and links every card |
 | `CONF-C7` | the skill's list of checks exists, matches its schema and has unique identifiers |
-| `CONF-C9` | a skill that declares C9 belongs to a plugin that reads `HARNESS_TRACE_DIR`; the events are then reported as not run, because they are written at run time. When no skill declares C9 the check reports a recommendation (`ADVICE`), which does not fail |
+| `CONF-C9` | a skill that declares C9 belongs to a plugin with a code file that names `HARNESS_TRACE_DIR` (documentation does not count); the events are then reported as not run, because they are written at run time. When no skill declares C9 the check reports a recommendation (`ADVICE`), which does not fail |
 | `CONF-C1`, `C4`–`C6` | reported as not run: tailoring lives in the user's project, and the contract fixes no location for the survey, reviewer and decisions formats |
 | `CONF-V1` | `check traces`: every line of a trace file is one event that matches the schema and names the plugin of the file |
 | `CONF-T1`, `T2` | a taxonomy copy declares this hub's taxonomy version and matches its nodes |

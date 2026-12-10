@@ -35,11 +35,7 @@ runs:
     - id: python
       uses: actions/setup-python@v5
       with:
-        traces-path:
-    description: "Trace file or folder, relative to root (mode: traces)."
-    required: false
-    default: ""
-  python-version: ${{ inputs.python-version }}
+        python-version: ${{ inputs.python-version }}
         update-environment: false
 
     - id: install

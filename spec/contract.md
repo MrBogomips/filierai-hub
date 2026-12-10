@@ -199,11 +199,12 @@ collecting, keeping and reading them belongs to whoever set the place.
 
 - **Must.** The place is the folder named by the environment variable `HARNESS_TRACE_DIR`, an absolute path. When
   the variable is unset or empty, the plugin writes no trace and creates no file.
-- **Must.** The plugin appends its events to `<plugin>.jsonl` in that folder, where `<plugin>` is the name in the
-  plugin's manifest. It creates the folder and the file when they are missing, and never rewrites or deletes events
-  that are already there.
+- **Must.** The plugin appends its events to `<plugin>.jsonl` in that folder, where `<plugin>` is the `name` in the
+  plugin's manifest, `.claude-plugin/plugin.json`. It creates the folder and the file when they are missing, and
+  never rewrites or deletes events that are already there.
 - **Must.** The file is JSON Lines in UTF-8: one event per line, each a JSON object, each line ended by a line feed.
-  An event is written whole, with one append, at the end of the run it describes.
+  An event is written at the end of the run it describes, whole and with its line feed, in a single write on a file
+  opened for appending: runs in parallel then do not mix their lines.
 - **Must.** An event has these fields. Its schema is
   [`schemas/trace-event.schema.json`](schemas/trace-event.schema.json).
 
@@ -212,13 +213,17 @@ collecting, keeping and reading them belongs to whoever set the place.
   | `plugin` | name of the plugin, as in its manifest |
   | `version` | version of the plugin that ran |
   | `skill` | folder name of the skill that ran, or that the script ran for |
-  | `script` | path of the script that ran, relative to the plugin root |
+  | `script` | path of the script that ran, relative to the plugin root, with `/` as the separator |
   | `start` | when the run started, in UTC: `YYYY-MM-DDThh:mm:ssZ`, with optional fractional seconds |
   | `duration_ms` | how long it took, in whole milliseconds |
   | `outcome` | `ok` (ran and succeeded), `failed` (ran and did not succeed) or `not_run` (could not run) |
   | `phases` | optional: the steps of the run, in order, each with `name`, `duration_ms` and an optional `outcome` |
 
   An event names a `skill`, a `script`, or both: a script that runs for a skill names both.
+
+  Every run writes its own event. When a skill runs scripts, the skill's event covers its whole run, scripts
+  included, and each script writes an event too: the durations of a skill and of its scripts are not to be added.
+  The durations of the phases need not add up to `duration_ms`. A phase without `outcome` states none.
 
 ```json
 {"plugin": "eng-skills", "version": "0.12.0", "skill": "adr", "script": "skills/adr/scripts/adr_index.py", "start": "2026-12-10T09:30:00Z", "duration_ms": 412, "outcome": "ok"}
@@ -232,7 +237,8 @@ collecting, keeping and reading them belongs to whoever set the place.
 - **May.** A plugin adds fields of its own to an event. Whoever reads the traces ignores the fields it does not know
   (principle 12).
 - **Conformance.** A plugin none of whose skills declares C9 conforms: the checks report a recommendation and do not
-  fail. A skill that declares C9 belongs to a plugin that reads the variable. The events are written at run time:
+  fail. A skill that declares C9 belongs to a plugin whose code names the variable: the check finds the name in a
+  code file, documentation excluded, and cannot tell which skill uses it. The events are written at run time:
   the plugin's CI checks them by running a script with the variable set and then
   `filierai-hub check traces --path <folder>`.
 

@@ -55,13 +55,13 @@ Taxonomy 0.6:
   `domain.approach` is not DDD.
 - `operations.observability-stack` has a fourth option, `none`: a project without observability products closes the
   node with a declared choice.
-- Eleven branches and 69 active second-level nodes, as before; the four retired nodes stay in the source and in the
+- Eleven branches, one more than before, and 69 active second-level nodes, as before; the four retired nodes stay in the source and in the
   generated copy, and are left out of the tables and counts.
 
 Checks:
 
 - `CONF-D5` fails on a retired node and names its replacement.
-- `CONF-C9`: a skill that declares C9 fails when no file of the plugin reads `HARNESS_TRACE_DIR`; otherwise the
+- `CONF-C9`: a skill that declares C9 fails when no code file of the plugin names `HARNESS_TRACE_DIR`; otherwise the
   events are reported as not run, because they are written at run time. When a plugin has skills and none declares
   C9, the check reports a recommendation.
 - New outcome, recommendation (`ADVICE` in the text output, `recommendations` in the YAML output): something the

@@ -7,8 +7,8 @@ and decisions (C6) formats: those are reported as not run, never as passed (prin
 
 Execution traces (C9) are strongly recommended, not mandatory (principle 17): a plugin none of
 whose skills declares them gets a recommendation, which does not fail the run. A skill that
-declares them fails when no file of the plugin reads the trace variable; the events themselves
-are written at run time and are not checked here.
+declares them fails when no code file of the plugin names the trace variable; the events
+themselves are written at run time and are not checked here.
 
 A failure on a capability the plugin lists in `known_deviations` for that skill is reported
 as a known deviation, with the declared reason, and does not fail the run.
@@ -19,6 +19,7 @@ from __future__ import annotations
 import os
 import re
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
@@ -34,7 +35,8 @@ PATTERNS = "references/patterns"
 PATTERNS_INDEX = "README.md"
 CHECKS = "references/checks.md"
 CHECKS_SCHEMA = "checks-list.schema.json"
-_NOT_PLUGIN_CODE = {"filierai.yml", "PRINCIPLES.md"}
+_NOT_CODE_DIRS = SKIPPED_DIRS | {".github"}
+_NOT_CODE_SUFFIXES = {".md", ".markdown", ".txt", ".rst"}
 
 _NOT_LOCATED = {
     "C1": "tailoring files are created in the user's project at first use, not in the plugin",
@@ -103,15 +105,20 @@ def check_checks_list(root: Path, skill: str, _entry: dict) -> list[Result]:
     return [passed("CONF-C7", f"skill {skill}: {len(counts)} checks listed")]
 
 
-def reads_trace_variable(root: Path) -> bool:
-    """Whether a file of the plugin, other than its declaration and its principles copy, names the trace variable."""
+@lru_cache(maxsize=None)
+def names_trace_variable(root: Path) -> bool:
+    """Whether a code file of the plugin names the trace variable.
+
+    Documentation, the plugin's own CI and the declaration do not count: a plugin that only
+    mentions the variable does not read it. The check finds the name, not the code that uses it.
+    """
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIPPED_DIRS]
+        dirnames[:] = [d for d in dirnames if d not in _NOT_CODE_DIRS]
         for name in filenames:
             path = Path(dirpath) / name
-            if path.relative_to(root).as_posix() in _NOT_PLUGIN_CODE or not path.is_file():
+            if path.suffix.lower() in _NOT_CODE_SUFFIXES or path.relative_to(root).as_posix() == "filierai.yml":
                 continue
-            if path.stat().st_size > MAX_BYTES:
+            if not path.is_file() or path.stat().st_size > MAX_BYTES:
                 continue
             text = decode(path.read_bytes())
             if text is not None and VARIABLE in text:
@@ -120,10 +127,11 @@ def reads_trace_variable(root: Path) -> bool:
 
 
 def check_traces(root: Path, skill: str, _entry: dict) -> list[Result]:
-    if not reads_trace_variable(root):
-        return [failed("CONF-C9", f"skill {skill}: declares C9 but no file of the plugin reads {VARIABLE}", "filierai.yml")]
-    return [not_run("CONF-C9", f"skill {skill}: a file of the plugin reads {VARIABLE}; the events it writes are not "
-                               "checked here: run it with the variable set, then `filierai-hub check traces`")]
+    if not names_trace_variable(root):
+        return [failed("CONF-C9", f"skill {skill}: declares C9 but no code file of the plugin names {VARIABLE}",
+                       "filierai.yml")]
+    return [not_run("CONF-C9", f"skill {skill}: a code file of the plugin names {VARIABLE}; the events it writes are "
+                               "not checked here: run it with the variable set, then `filierai-hub check traces`")]
 
 
 _LOCATED: dict[str, Callable[[Path, str, dict], list[Result]]] = {
