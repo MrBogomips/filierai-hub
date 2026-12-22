@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/trace-event.schema.json",
-  "title": "One event of a plugin's execution trace: one line of <plugin>.jsonl (contract 0.4, C9)",
+  "title": "One event of a plugin's execution trace: one line of <plugin>.jsonl (contract 0.5, C9)",
   "description": "Written at the end of a run of a skill or a script. Unknown fields are allowed and ignored.",
   "type": "object",
   "required": [

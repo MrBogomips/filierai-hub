@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MrBogomips/filierai-hub/spec/schemas/domain-entry.schema.json",
+  "title": "Front matter of an entry of the domain knowledge base (contract 0.5, C10)",
+  "description": "The identifier is the file name; links are Markdown links in the body. Unknown fields are allowed and ignored.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "description": "What the entry describes.",
+      "enum": ["concept", "rule", "process", "actor", "business-choice"]
+    },
+    "references": {
+      "description": "Where the code realizes the entry: path:line, from the repository root, with / as the separator.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?!/)(?!(.*/)?\\.\\.?/)[^:\\\\]+:[1-9][0-9]*$"
+      }
+    },
+    "commit": {
+      "description": "Commit at which the entry was last compared with the referenced code. Quoted.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,64}$"
+    }
+  },
+  "dependentRequired": {
+    "references": ["commit"],
+    "commit": ["references"]
+  },
+  "additionalProperties": true
+}

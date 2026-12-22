@@ -45,8 +45,8 @@ def deviation(check: str, message: str, where: str | None = None) -> Result:
     return Result(check, Status.DEVIATION, message, where)
 
 
-def recommended(check: str, message: str) -> Result:
-    return Result(check, Status.RECOMMENDED, message)
+def recommended(check: str, message: str, where: str | None = None) -> Result:
+    return Result(check, Status.RECOMMENDED, message, where)
 
 
 def has_failures(results: Iterable[Result]) -> bool:
@@ -101,6 +101,10 @@ def render_yaml(results: list[Result]) -> str:
             for r in results
             if r.status is Status.DEVIATION
         ],
-        "recommendations": [{"rule": r.check, "message": r.message} for r in results if r.status is Status.RECOMMENDED],
+        "recommendations": [
+            {"rule": r.check, "where": r.where, "message": r.message}
+            for r in results
+            if r.status is Status.RECOMMENDED
+        ],
     }
     return yaml.safe_dump(block, sort_keys=False, allow_unicode=True)

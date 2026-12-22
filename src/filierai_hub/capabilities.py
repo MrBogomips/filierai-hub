@@ -1,4 +1,4 @@
-"""Presence checks for the declared capabilities (contract 0.4, sections 4, 5, 9 and 11).
+"""Presence checks for the declared capabilities (contract 0.5, sections 4, 5, 9 and 11).
 
 The contract fixes where a skill keeps its rule catalog (C2), its pattern cards (C3) and
 its list of executable checks (C7). Those three are checked here. Tailoring files (C1) live
@@ -43,6 +43,7 @@ _NOT_LOCATED = {
     "C4": "the contract fixes no location for the survey report format",
     "C5": "the contract fixes no location for the reviewer report format",
     "C6": "the contract fixes no location for the decisions register format",
+    "C10": "the domain knowledge base lives in the product: run `filierai-hub check domain-kb` there",
 }
 
 

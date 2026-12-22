@@ -29,11 +29,30 @@ def test_source_is_valid():
 def test_counts(nodes):
     l2 = second_level(nodes)
     assert sum(n["level"] == 1 for n in nodes) == 11
-    assert len(l2) == 69
-    assert Counter(n["type"] for n in l2) == {"ABB": 55, "SBB": 14}
+    assert len(l2) == 73
+    assert Counter(n["type"] for n in l2) == {"ABB": 59, "SBB": 14}
     assert sum(n["structural"] for n in l2) == 24
-    assert Counter(n["plugin"] for n in l2) == {"eng-skills": 42, "ops-skills": 15, "sec-skills": 6, "ui-skills": 6}
-    assert sum(n["planned"] for n in l2) == 30
+    assert Counter(n["plugin"] for n in l2) == {"eng-skills": 43, "ops-skills": 17, "sec-skills": 7, "ui-skills": 6}
+    assert sum(n["planned"] for n in l2) == 40
+
+
+def test_every_second_level_node_names_its_skill(nodes):
+    assert [n["id"] for n in second_level(nodes) if not n["skill"]] == []
+
+
+def test_the_readme_lists_every_planned_skill_with_its_nodes(nodes):
+    readme = (taxonomy.source_dir() / taxonomy.README).read_text(encoding="utf-8")
+    section = readme.split("## Planned skills")[1].split("## Nodes")[0]
+    listed = {}
+    for line in section.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) == 3 and cells[1].startswith("`"):
+            listed[cells[0], cells[1].strip("`")] = set(cells[2].replace("`", "").split(", "))
+    planned = {}
+    for n in second_level(nodes):
+        if n["planned"]:
+            planned.setdefault((n["plugin"], n["skill"]), set()).add(n["id"])
+    assert listed == planned
 
 
 def test_scope_follows_branch(nodes):
@@ -61,7 +80,7 @@ def test_generate_and_check_copy(tmp_path: Path):
     taxonomy.write_copy(tmp_path / "taxonomy")
     index = yaml.safe_load((tmp_path / "taxonomy" / "index.yml").read_text())
     assert index["generated_from"] == {"hub": versions().hub, "taxonomy": versions().taxonomy}
-    assert len(index["nodes"]) == 84  # 11 branches, 69 nodes, 4 retired
+    assert len(index["nodes"]) == 88  # 11 branches, 73 nodes, 4 retired
     assert failing(taxonomy.check_copy(tmp_path, "taxonomy")) == []
 
 
@@ -177,7 +196,7 @@ def test_structural_nodes_and_categories(nodes):
     for n in nodes:
         assert n["structural"] == (n["structural_category"] is not None), n["id"]
     counts = Counter(n["structural_category"] for n in second_level(nodes))
-    assert counts == {None: 45, "transaction-boundaries": 6, "consistency-ordering": 6, "public-contracts": 4,
+    assert counts == {None: 49, "transaction-boundaries": 6, "consistency-ordering": 6, "public-contracts": 4,
                       "data-schema": 2, "security-authorization": 6}
 
 

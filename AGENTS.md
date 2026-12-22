@@ -13,7 +13,8 @@ what they need at run time.
 | `spec/principles.md` | common principles; the part between the `portable` markers is what plugins copy |
 | `spec/efficiency-patterns.md` | efficiency patterns `EFF-n` that apply principle 18; versioned with the contract |
 | `spec/taxonomy/` | taxonomy: one file per node, plus `README.md` with the rules and generated tables |
-| `spec/schemas/` | JSON Schemas: declaration file, list of checks, trace event, taxonomy node, scenario card |
+| `spec/schemas/` | JSON Schemas: declaration file, list of checks, trace event, domain knowledge base entry, taxonomy node, scenario card |
+| `spec/examples/` | synthetic examples of the formats, checked by the tests |
 | `spec/scenarios/` | scenario cards, one file per scenario |
 | `spec/compatibility.md` | which plugin version follows which contract version |
 | `src/filierai_hub/` | the `filierai-hub` command: checks and generators |

@@ -41,9 +41,9 @@ def refs(root: Path, skill: str) -> Path:
 
 def test_unlocated_capabilities_are_not_run(plugin):
     root = plugin()
-    declare(root, "writing-guide", "C1, C4, C5, C6")
+    declare(root, "writing-guide", "C1, C4, C5, C6, C10")
     results = run(root)
-    for cap in ("C1", "C4", "C5", "C6"):
+    for cap in ("C1", "C4", "C5", "C6", "C10"):
         assert statuses(results, f"CONF-{cap}") == {Status.NOT_RUN}
 
 

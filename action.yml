@@ -1,19 +1,19 @@
 name: filierai-hub conformance
 description: >-
   Run the FilierAI suite conformance checks of this hub release on the calling repository:
-  a domain plugin (mode: plugin), a generated copy of the taxonomy (mode: taxonomy-copy)
-  or the execution traces a plugin wrote (mode: traces).
+  a domain plugin (mode: plugin), a generated copy of the taxonomy (mode: taxonomy-copy),
+  the execution traces a plugin wrote (mode: traces) or a product's domain knowledge base (mode: domain-kb).
 branding:
   icon: check-square
   color: green
 
 inputs:
   mode:
-    description: "What to check: `plugin`, `taxonomy-copy` or `traces`."
+    description: "What to check: `plugin`, `taxonomy-copy`, `traces` or `domain-kb`."
     required: false
     default: plugin
   root:
-    description: Root of the repository to check, relative to the workspace.
+    description: Root of the plugin or repository to check, relative to the workspace. It may be a subfolder.
     required: false
     default: "."
   taxonomy-path:
@@ -24,6 +24,10 @@ inputs:
     description: "Trace file or folder, relative to root (mode: traces)."
     required: false
     default: ""
+  domain-kb-path:
+    description: "Folder of the domain knowledge base, relative to root (mode: domain-kb)."
+    required: false
+    default: docs/domain
   python-version:
     description: Python used to run the checks.
     required: false
@@ -59,6 +63,7 @@ runs:
         ROOT: ${{ github.workspace }}/${{ inputs.root }}
         TAXONOMY_PATH: ${{ inputs.taxonomy-path }}
         TRACES_PATH: ${{ inputs.traces-path }}
+        DOMAIN_KB_PATH: ${{ inputs.domain-kb-path }}
       run: |
         hub() { "$HUB_PYTHON" -m filierai_hub.cli "$@"; }
         case "$ROOT_INPUT" in
@@ -82,8 +87,11 @@ runs:
             fi
             hub check traces --root "$ROOT" --path "$TRACES_PATH"
             ;;
+          domain-kb)
+            hub check domain-kb --root "$ROOT" --path "$DOMAIN_KB_PATH"
+            ;;
           *)
-            echo "::error::unknown mode '$MODE': use plugin, taxonomy-copy or traces"
+            echo "::error::unknown mode '$MODE': use plugin, taxonomy-copy, traces or domain-kb"
             exit 2
             ;;
         esac

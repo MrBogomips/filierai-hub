@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import capabilities, declaration, principles, selfcheck, standalone, taxonomy, traces
+from . import capabilities, declaration, descriptions, domain_kb, principles, selfcheck, standalone, taxonomy, traces
 from .data import versions
 from .report import Result, exit_code, render_text, render_yaml
 
@@ -41,6 +41,7 @@ def cmd_check_plugin(args: argparse.Namespace) -> int:
     results += principles.check_copy(args.root, principles.DEFAULT_COPY_PATH)
     results += standalone.check(args.root, principles.DEFAULT_COPY_PATH)
     results += capabilities.check(args.root, decl)
+    results += descriptions.check(args.root)
     header = f"filierai-hub {v.hub} · plugin conformance (contract {v.contract}) · {args.root}"
     return _emit(results, header, args.format)
 
@@ -56,6 +57,13 @@ def cmd_check_traces(args: argparse.Namespace) -> int:
     v = versions()
     results = traces.check(args.root, args.path)
     header = f"filierai-hub {v.hub} · execution traces (contract {v.contract}) · {args.root / args.path}"
+    return _emit(results, header, args.format)
+
+
+def cmd_check_domain_kb(args: argparse.Namespace) -> int:
+    v = versions()
+    results = domain_kb.check(args.root, args.path)
+    header = f"filierai-hub {v.hub} · domain knowledge base (contract {v.contract}) · {args.root / args.path}"
     return _emit(results, header, args.format)
 
 
@@ -112,6 +120,13 @@ def build_parser() -> argparse.ArgumentParser:
     tr.add_argument("--path", type=_relative, required=True, help="trace file or folder, relative to the root")
     tr.add_argument("--format", choices=("text", "yaml"), default="text")
     tr.set_defaults(func=cmd_check_traces)
+
+    kb = check.add_parser("domain-kb", help="check the domain knowledge base of a product")
+    kb.add_argument("--root", type=_root, default=Path.cwd(), help="product root (default: current folder)")
+    kb.add_argument("--path", type=_relative, default=domain_kb.DEFAULT_PATH,
+                    help=f"folder of the base, relative to the root (default: {domain_kb.DEFAULT_PATH})")
+    kb.add_argument("--format", choices=("text", "yaml"), default="text")
+    kb.set_defaults(func=cmd_check_domain_kb)
 
     gen = sub.add_parser("generate", help="generate copies").add_subparsers(dest="target", required=True)
     gp = gen.add_parser("principles", help="write the principles copy for a plugin")

@@ -1,6 +1,6 @@
 # Interface contract of the domain plugins
 
-Contract version 0.4.
+Contract version 0.5.
 
 This contract fixes what a domain plugin exposes to whoever consumes its outputs. It was extracted from a real
 engineering plugin and tried on the design of a user interface plugin. It stays at 0.x until two real plugins
@@ -11,13 +11,14 @@ The contract does not name any consumer: it speaks of "the consumer" (principle 
 
 ## 1. How to read it
 
-- **Capabilities.** The contract is a list of capabilities, C1 to C9. A plugin declares which ones it realizes
+- **Capabilities.** The contract is a list of capabilities, C1 to C10. A plugin declares which ones it realizes
   (section 10).
 - **Mandatory or optional.** C1 and C8 apply to every plugin. The others apply to the skills that declare them: a
   technical writing skill has no rules with identifiers and must not pretend to. C9 is optional and strongly
-  recommended (principle 17).
+  recommended (principle 17); C10 is optional.
 - **Per skill, not per plugin.** A plugin has several skills, and each realizes its own capabilities.
-- **Levels.** "Must" is a condition of conformance. "May" is allowed. Whatever the contract does not name is free.
+- **Levels.** "Must" is a condition of conformance. "Recommended" is reported and never fails. "May" is allowed.
+  Whatever the contract does not name is free.
 
 ## 2. Rules common to all formats
 
@@ -162,9 +163,9 @@ A file at the plugin root, named `filierai.yml`. Its schema is
 [`schemas/filierai.schema.json`](schemas/filierai.schema.json).
 
 ```yaml
-contract: "0.4"            # contract version the plugin follows
+contract: "0.5"            # contract version the plugin follows
 principles: "0.5"          # version of the principles it carries in copy
-taxonomy: "0.6"            # taxonomy version the nodes refer to
+taxonomy: "0.7"            # taxonomy version the nodes refer to
 skills:
   ddd-architect:
     capabilities: [C1, C2, C3, C4, C5, C6, C7, C9]
@@ -283,7 +284,77 @@ Principle 18 is mandatory for the skills that plan or run tests, CI, checks and 
 - **Verification.** No conformance check verifies this section: a reviewer does (principle 13), with the patterns as
   the criterion.
 
-## 14. Contract versions
+## 14. C10 · Domain knowledge base (optional)
+
+The long-term memory of a product's domain: what the words mean, which rules hold, how the business works and why.
+In this section paths are relative to the root of the product's repository.
+
+- **Must.** The base is a folder of Markdown files, `docs/domain/` by default. A project that keeps it elsewhere
+  names the folder in the key `domain_dir` of the tailoring (C1) of the skill that declares C10.
+- **Must.** The skill that writes the base declares C10, and no other skill of the plugin does. A reader finds the
+  folder from the declaration: the skill that declares C10, then its tailoring.
+- **Must.** One file per entry, directly in the folder. The file name without `.md` is the entry's identifier, in the
+  project's language: ASCII lowercase letters and digits, with dashes. A term with two meanings is two entries, each
+  with its context in the name: `lending-account`, `billing-account`. `README.md` is not an entry.
+- **Must.** The front matter gives the `type` of the entry, from this closed list:
+
+  | `type` | The entry says |
+  |--------|----------------|
+  | `concept` | what a term of the domain means |
+  | `rule` | what must always hold: a business rule or an invariant |
+  | `process` | how work moves from a trigger to an outcome |
+  | `actor` | who takes part, and what they may do or answer for |
+  | `business-choice` | what the business chose, why, and what it rejected |
+
+- **Must.** The body starts with the name of the entry, as a level 1 heading written `# Name`.
+- **Must.** An entry links another with a Markdown link to its file, `[Loan](loan.md)`. The front matter does not
+  repeat the links.
+- **May.** An entry lists the code that realizes it, in the form of C3. `references` holds one `path:line` per place,
+  each in the narrowest file that realizes the entry. `commit` is the commit at which the entry was last compared
+  with that code: one that stays in the history of the main branch, so with squash merges the commit the pull request
+  starts from.
+
+```markdown
+---
+type: rule
+references:
+  - src/lending/loan.py:8
+commit: "4f2a9c1"                    # always quoted: YAML reads some commits as numbers
+---
+
+# Loan limit
+
+A [member](member.md) holds at most five open [loans](loan.md). The limit counts overdue loans too.
+```
+
+- **Must.** A change of the code that changes what an entry says updates the entry in the same pull request.
+- **Must.** An entry that no longer holds is corrected or deleted: its history is the repository's. A rename is a
+  deletion and a new entry, and the same pull request corrects the links to it.
+- **Must.** A choice about the business is an entry; a choice about how the software is built is a decision (C6). A
+  decision that follows from a business choice links its entry and does not repeat it (principle 14).
+- **Verification.** `filierai-hub check domain-kb`, run on the product, fails when:
+  - a file name is not an identifier, or an entry sits in a subfolder;
+  - the front matter does not match [`schemas/domain-entry.schema.json`](schemas/domain-entry.schema.json);
+  - the first line of the body that is not blank is not a heading `# Name`;
+  - a relative link to a `.md` file of the folder does not resolve, anchors ignored. Links in code fences and
+    code spans, and links that leave the folder, are not checked;
+  - a reference names a file that does not exist, or a line beyond its end.
+
+  When a referenced file changed both after `commit` and after the last commit that touched the entry, the check
+  recommends comparing the entry with the code again, and does not fail. Without the full history, or when `commit`
+  or the referenced file is not in it, this part is reported as not run.
+
+[`examples/domain-kb/`](examples/domain-kb/docs/domain/) is a small synthetic base.
+
+## 15. Descriptions of skills and agents (recommended)
+
+The descriptions of every installed skill and agent are loaded in every session, and share a limited space: beyond
+it some are left out, and a skill without its description is rarely chosen.
+
+- **Recommended.** The `description` of a skill or an agent has at most 600 characters. The checks report a longer
+  one as a recommendation and do not fail.
+
+## 16. Contract versions
 
 - In 0.x every minor version may be incompatible. From 1.0 semver applies.
 - Adding an optional capability or an optional field is a minor change.

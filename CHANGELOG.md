@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.4.0
+
+Contract 0.5 and taxonomy 0.7. Principles stay at 0.5. A plugin moving to this release:
+
+1. declares `contract: "0.5"` and `taxonomy: "0.7"`; its `PRINCIPLES.md` stays valid;
+2. lists the new nodes for the skills that carry them, once those skills exist;
+3. where it can, shortens the descriptions of skills and agents to 600 characters.
+
+A plugin on contract 0.4 stays pinned to 0.3.x and keeps passing. A consumer regenerates its taxonomy copy.
+
+Contract 0.5:
+
+- C10, domain knowledge base (new, optional): Markdown files in the product's repository, `docs/domain/` by default,
+  one per entry. An entry has a type (`concept`, `rule`, `process`, `actor`, `business-choice`), its file name as
+  the identifier, Markdown links to other entries and optional code references. The schema is
+  `spec/schemas/domain-entry.schema.json`; `spec/examples/domain-kb/` is an example.
+- Section 15: the description of a skill or an agent has at most 600 characters. Recommended, not mandatory.
+- "Contract versions" is now section 16.
+
+Taxonomy 0.7:
+
+- Four new nodes, all with a planned skill:
+
+  | Node | Plugin | Skill |
+  |------|--------|-------|
+  | `architecture.evolution` | eng-skills | `safe-migration` |
+  | `platform.rollout` | ops-skills | `release-rollout` |
+  | `security.threat-model` | sec-skills | `threat-modeling` |
+  | `operations.incidents` | ops-skills | `incident-readiness` |
+
+- Every second-level node names its skill. `operations.performance` moves from `observability` to
+  `performance-engineering`.
+- `planned` is realigned with the skills that exist: false for the nodes of `api-design`, `delivery` and
+  `supply-chain`, now released; true for the nodes assigned to a skill still to come, which had no skill before.
+- 73 second-level nodes, 40 of them planned. No node is retired, and no question, option or structural category
+  changes.
+
+Checks:
+
+- New command `filierai-hub check domain-kb` and action mode `domain-kb`, with the input `domain-kb-path`
+  (`CONF-K1`–`K4`).
+- `CONF-A1`: a description over 600 characters is a recommendation.
+- `CONF-D11`: at most one skill declares C10.
+- `CONF-D1` and `CONF-P1` fail when `filierai.yml` or `PRINCIPLES.md` is a link to a file outside the plugin, which an
+  installation does not carry.
+- Recommendations in the YAML output have a `where` field.
+- Several plugins in one repository: the command and the action are tested with `root` in a subfolder.
+
 ## 0.3.1
 
 Scenario cards and the compatibility rows of the second integration gate. Contract 0.4, principles 0.5 and taxonomy

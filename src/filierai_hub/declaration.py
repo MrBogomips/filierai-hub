@@ -12,7 +12,7 @@ from .data import versions
 from .frontmatter import schema_errors
 from .report import Result, failed, not_run, passed
 from .taxonomy import node_ids, retired_nodes
-from .textio import read_text
+from .textio import leaves, read_text
 
 FILE = "filierai.yml"
 SCHEMA = "filierai.schema.json"
@@ -32,15 +32,18 @@ def load(root: Path) -> tuple[Declaration | None, list[Result]]:
     path = root / FILE
     if not path.is_file():
         return None, [failed("CONF-D1", f"{FILE} not found at the plugin root", FILE)]
+    if leaves(root, path):
+        return None, [failed("CONF-D1", f"{FILE} is a link to a file outside the plugin, which is installed without "
+                                        "it: keep the file in the plugin", FILE)]
     try:
         data = yaml.safe_load(read_text(path))
-    except (yaml.YAMLError, UnicodeDecodeError) as exc:
+    except (yaml.YAMLError, ValueError) as exc:
         return None, [failed("CONF-D1", f"{FILE} is not valid YAML: {exc}", FILE)]
     if not isinstance(data, dict):
         return None, [failed("CONF-D1", f"{FILE} is not a mapping", FILE)]
     errors = schema_errors(data, SCHEMA)
     if errors:
-        hint = ' (quote versions, e.g. contract: "0.4")' if any("is not of type 'string'" in e for e in errors) else ""
+        hint = f' (quote versions, e.g. contract: "{versions().contract}")' if any("is not of type 'string'" in e for e in errors) else ""
         return None, [failed("CONF-D1", f"schema: {e}{hint}", FILE) for e in errors]
     return Declaration(data), [passed("CONF-D1", f"{FILE} matches the schema")]
 
@@ -111,8 +114,13 @@ def _check_capability_rules(decl: Declaration) -> list[Result]:
                     failed("CONF-D9", f"rule prefix {prefix} declared by both {owners[prefix]} and {skill}", FILE)
                 )
             owners[prefix] = skill
+    writers = [skill for skill, entry in decl.skills.items() if "C10" in entry["capabilities"]]
+    if len(writers) > 1:
+        out.append(failed("CONF-D11", f"C10 declared by {', '.join(writers)}: only the skill that writes the domain "
+                                      "knowledge base declares it", FILE))
     checks = {"CONF-D7": "every skill declares C1", "CONF-D8": "C2 and rule_prefixes agree",
-              "CONF-D9": "rule prefixes are unique"}
+              "CONF-D9": "rule prefixes are unique",
+              "CONF-D11": "at most one skill declares C10"}
     failing = {r.check for r in out}
     return out + [passed(c, msg) for c, msg in checks.items() if c not in failing]
 
@@ -131,7 +139,7 @@ def _check_deviations(decl: Declaration) -> list[Result]:
 def check(root: Path) -> tuple[Declaration | None, list[Result]]:
     decl, results = load(root)
     if decl is None:
-        skipped = [not_run(f"CONF-D{i}", "declaration missing or invalid") for i in range(2, 11)]
+        skipped = [not_run(f"CONF-D{i}", "declaration missing or invalid") for i in range(2, 12)]
         return None, results + skipped
     version_results = _check_versions(decl)
     taxonomy_ok = all(r.check != "CONF-D4" or r.status.value == "pass" for r in version_results)
