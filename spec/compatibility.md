@@ -20,4 +20,6 @@ The coordinating plugin consumes the contract and declares none: its row has no 
 | filierai | 0.2.0 | — | 0.5 | 0.6 | 0.3.0 | I2 | 2026-12-10 |
 
 Contract 0.4, principles 0.5 and taxonomy 0.6 come with hub release 0.3.0. The releases of gate I2 follow them, and
-each of the five installs cleanly. Hub release 0.3.1 changes none of the three: a plugin pinned to 0.3.0 keeps passing.
+each of the five installs cleanly. Hub release 0.3.1 changes none of the three: a plugin pinned to 0.3.0 keeps
+passing. Contract 0.5 and taxonomy 0.7 come with hub release 0.4.0, principles unchanged: no plugin release follows
+them yet, and a plugin on contract 0.4 stays pinned to 0.3.x.

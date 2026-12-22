@@ -1,6 +1,6 @@
 # Efficiency patterns for verifications
 
-Part of contract 0.4.
+Part of contract 0.5.
 
 These patterns say how to apply principle 18 of the [common principles](principles.md):
 

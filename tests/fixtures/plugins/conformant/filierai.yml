@@ -1,6 +1,6 @@
-contract: "0.4"
+contract: "0.5"
 principles: "0.5"
-taxonomy: "0.6"
+taxonomy: "0.7"
 skills:
   data-modeling:
     capabilities: [C1, C2, C3, C4, C5, C6, C7]

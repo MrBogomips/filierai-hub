@@ -80,6 +80,16 @@ jobs:
           root: trace-fixture
           traces-path: traces
 
+  action-domain-kb:
+    name: action on a domain knowledge base
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          mode: domain-kb
+          root: spec/examples/domain-kb
+
   action-taxonomy-copy:
     name: action on a taxonomy copy
     runs-on: ubuntu-latest
