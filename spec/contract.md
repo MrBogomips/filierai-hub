@@ -306,7 +306,7 @@ In this section paths are relative to the root of the product's repository.
   | `actor` | who takes part, and what they may do or answer for |
   | `business-choice` | what the business chose, why, and what it rejected |
 
-- **Must.** The body starts with a level 1 heading, the name of the entry.
+- **Must.** The body starts with the name of the entry, as a level 1 heading written `# Name`.
 - **Must.** An entry links another with a Markdown link to its file, `[Loan](loan.md)`. The front matter does not
   repeat the links.
 - **May.** An entry lists the code that realizes it, in the form of C3. `references` holds one `path:line` per place,
@@ -335,14 +335,14 @@ A [member](member.md) holds at most five open [loans](loan.md). The limit counts
 - **Verification.** `filierai-hub check domain-kb`, run on the product, fails when:
   - a file name is not an identifier, or an entry sits in a subfolder;
   - the front matter does not match [`schemas/domain-entry.schema.json`](schemas/domain-entry.schema.json);
-  - the first line of the body that is not blank is not a level 1 heading;
-  - a relative link to a `.md` file of the folder does not resolve, anchors ignored. Links in code and links that
-    leave the folder are not checked;
+  - the first line of the body that is not blank is not a heading `# Name`;
+  - a relative link to a `.md` file of the folder does not resolve, anchors ignored. Links in code fences and
+    code spans, and links that leave the folder, are not checked;
   - a reference names a file that does not exist, or a line beyond its end.
 
   When a referenced file changed both after `commit` and after the last commit that touched the entry, the check
   recommends comparing the entry with the code again, and does not fail. Without the full history, or when `commit`
-  is not in it, this part is reported as not run.
+  or the referenced file is not in it, this part is reported as not run.
 
 [`examples/domain-kb/`](examples/domain-kb/docs/domain/) is a small synthetic base.
 

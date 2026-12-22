@@ -15,7 +15,7 @@ from .textio import normalize, read_text
 
 CHECK = "CONF-A1"
 MAX_CHARACTERS = 600
-PLAIN_LINE = re.compile(r"---\n(?:(?!---\n).*\n)*?description:[ \t]+([^\s\"'|>].*)\n")
+PLAIN_LINE = re.compile(r"---\n(?:(?!---\n).*\n)*?description:[ \t]+([^\s\"'|>].*(?:\n[ \t]+\S.*)*)\n")
 
 
 def _files(root: Path) -> list[Path]:
@@ -30,7 +30,7 @@ def _description(path: Path) -> str | None:
     except FrontMatterError:
         # A colon in an unquoted description is not valid YAML, yet plugin hosts accept it: read the line as it is.
         line = PLAIN_LINE.match(normalize(read_text(path)))
-        return line.group(1).strip() if line else None
+        return re.sub(r"\s*\n\s*", " ", line.group(1)).strip() if line else None
     return value if isinstance(value, str) else None
 
 
@@ -40,7 +40,7 @@ def check(root: Path) -> list[Result]:
     measured = 0
     for path in _files(root):
         rel = path.relative_to(root).as_posix()
-        text = _description(path)
+        text = _description(path) if path.is_file() else None
         if text is None:
             unread.append(rel)
             continue

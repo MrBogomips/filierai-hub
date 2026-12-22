@@ -43,7 +43,8 @@ Checks:
   (`CONF-K1`–`K4`).
 - `CONF-A1`: a description over 600 characters is a recommendation.
 - `CONF-D11`: at most one skill declares C10.
-- `CONF-P1` fails when `PRINCIPLES.md` is a link to a file outside the plugin, which an installation does not carry.
+- `CONF-D1` and `CONF-P1` fail when `filierai.yml` or `PRINCIPLES.md` is a link to a file outside the plugin, which an
+  installation does not carry.
 - Recommendations in the YAML output have a `where` field.
 - Several plugins in one repository: the command and the action are tested with `root` in a subfolder.
 

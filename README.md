@@ -77,8 +77,8 @@ pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.4.0 \
 Add `--format yaml` for the machine-readable findings block of the contract's report format.
 
 A repository that holds several plugins runs the checks once per plugin, with the plugin's folder as the root. Each
-plugin keeps its own `filierai.yml` and `PRINCIPLES.md`: a plugin is installed from its folder alone, so a link to a
-file outside it fails.
+plugin keeps its own `filierai.yml` and `PRINCIPLES.md`: a plugin is installed from its folder alone, so either file
+as a link to one outside it fails.
 
 ```yaml
 strategy:
@@ -147,7 +147,7 @@ filierai-hub check domain-kb --root .    # --path <folder> when it is not docs/d
 
 | Check | What it verifies |
 |-------|------------------|
-| `CONF-D1` | `filierai.yml` exists and matches the schema |
+| `CONF-D1` | `filierai.yml` exists inside the plugin and matches the schema |
 | `CONF-D2`–`D4` | declared contract, principles and taxonomy versions are the ones this hub release carries |
 | `CONF-D5` | every declared node is an active node of the taxonomy; a retired node fails, with its replacement |
 | `CONF-D6` | every declared skill has `skills/<name>/SKILL.md` |

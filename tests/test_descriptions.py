@@ -66,6 +66,20 @@ def test_an_unquoted_colon_does_not_hide_the_length(plugin):
     assert by_status(root, Status.NOT_RUN) == []
 
 
+def test_continuation_lines_of_an_unquoted_description_count(plugin):
+    root = plugin()
+    write(root, "agents/long.md", "Reviews: x\n  " + "x" * 600)
+    [result] = by_status(root, Status.RECOMMENDED)
+    assert "611" in result.message
+
+
+def test_an_agent_that_is_not_a_file_is_not_run(plugin):
+    root = plugin()
+    (root / "agents" / "reviewer.md").mkdir(parents=True)
+    [result] = by_status(root, Status.NOT_RUN)
+    assert "agents/reviewer.md" in result.message
+
+
 def test_a_plugin_without_skills_and_agents_has_nothing_to_report(plugin):
     assert descriptions.check(plugin("empty")) == []
 

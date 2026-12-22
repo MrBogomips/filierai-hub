@@ -35,7 +35,7 @@ def parse(path: Path) -> Document:
         raise FrontMatterError(f"{path.name}: unterminated YAML front matter")
     try:
         header = yaml.safe_load(text[4:end]) or {}
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, ValueError) as exc:  # ValueError: a value YAML cannot build, such as 2026-02-30
         raise FrontMatterError(f"{path.name}: invalid YAML front matter: {exc}") from exc
     if not isinstance(header, dict):
         raise FrontMatterError(f"{path.name}: front matter is not a mapping")

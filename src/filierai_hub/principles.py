@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .data import spec_dir, versions
 from .report import Result, failed, passed
-from .textio import first_difference, normalize, read_text
+from .textio import first_difference, leaves, normalize, read_text
 
 BEGIN = "<!-- portable:begin -->"
 END = "<!-- portable:end -->"
@@ -56,7 +56,7 @@ def check_copy(root: Path, copy_path: str) -> list[Result]:
                 copy_path,
             )
         ]
-    if not path.resolve().is_relative_to(root.resolve()):
+    if leaves(root, path):
         return [failed("CONF-P1", "the principles copy is a link to a file outside the plugin, which is installed "
                                   "without it: keep a copy in the plugin", copy_path)]
     results = [passed("CONF-P1", f"principles copy present at {copy_path}")]

@@ -50,17 +50,18 @@ def test_the_repository_root_is_not_a_plugin(repository):
     assert main(["check", "plugin", "--root", str(repository)]) == 1
 
 
-def test_a_principles_copy_linked_from_outside_the_plugin_fails(repository, capsys):
+@pytest.mark.parametrize("name, check_id", [("PRINCIPLES.md", "CONF-P1"), ("filierai.yml", "CONF-D1")])
+def test_a_file_linked_from_outside_the_plugin_fails(repository, capsys, name, check_id):
     """The plugin is installed from its folder alone: a link that leaves it breaks there."""
-    copy = repository / "plugins" / "one" / "PRINCIPLES.md"
-    shutil.move(copy, repository / "PRINCIPLES.md")
+    copy = repository / "plugins" / "one" / name
+    shutil.move(copy, repository / name)
     try:
-        copy.symlink_to(Path("..") / ".." / "PRINCIPLES.md")
+        copy.symlink_to(Path("..") / ".." / name)
     except OSError:
         pytest.skip("symbolic links are not available")
     assert check(repository, "one") == 1
     [finding] = yaml.safe_load(capsys.readouterr().out)["findings"]
-    assert finding["rule"] == "CONF-P1" and "outside" in finding["message"]
+    assert finding["rule"] == check_id and "outside" in finding["message"]
 
 
 def run_action(repo: Path, **inputs: str) -> subprocess.CompletedProcess:

@@ -7,6 +7,7 @@ changed after they were last compared are recommendations; without the git histo
 
 from __future__ import annotations
 
+import os
 import posixpath
 import re
 import subprocess
@@ -20,10 +21,17 @@ DEFAULT_PATH = "docs/domain"
 README = "README.md"
 SCHEMA = "domain-entry.schema.json"
 FILE_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*\.md")
-HEADING = re.compile(r"# +\S")
-CODE = re.compile(r"^ {0,3}(```|~~~).*?(?:^ {0,3}\1|\Z)|`[^`\n]+`", re.MULTILINE | re.DOTALL)
+HEADING = re.compile(r"#[ \t]+\S")
+# A fence may sit in a quote or a list item. An info string with a backtick makes the line a code span instead.
+FENCE = re.compile(r"[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}(?=[^`]*$)|~{3,})")
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 INLINE_LINK = re.compile(r"\]\(\s*<?([^\s)>]+)")
 LINK_DEFINITION = re.compile(r"^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)", re.MULTILINE)
+# Git exports these to its hooks: they would point the commands below at another folder or repository.
+GIT_REPOSITORY_VARIABLES = {
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE", "GIT_SHALLOW_FILE", "GIT_GRAFT_FILE",
+}
 
 
 @dataclass(frozen=True)
@@ -43,6 +51,8 @@ def _entry_errors(path: Path, folder: Path) -> tuple[Document | None, list[str]]
         errors.append("an entry sits directly in the folder of the base, not in a subfolder")
     if not FILE_NAME.fullmatch(path.name):
         errors.append("the file name is the identifier: lowercase ASCII letters and digits, with dashes")
+    if not path.is_file():
+        return None, errors + ["not a file, or a link to a file that does not exist"]
     try:
         doc = parse(path)
     except (FrontMatterError, UnicodeDecodeError) as exc:
@@ -51,22 +61,42 @@ def _entry_errors(path: Path, folder: Path) -> tuple[Document | None, list[str]]
     if any(e.startswith("commit:") and "is not of type 'string'" in e for e in schema):
         schema.append('commit: quote it, as in commit: "1234567"')
     if not HEADING.match(doc.body.lstrip()):
-        errors.append("the body does not start with a level 1 heading, the name of the entry")
+        errors.append("the body does not start with the name of the entry, as a heading `# Name`")
     return (None if schema else doc), errors + [f"schema: {e}" for e in schema]
+
+
+def _without_code(body: str) -> str:
+    """Drop fenced code blocks and code spans."""
+    kept = []
+    fence = None
+    for line in body.splitlines():
+        if fence:
+            closing = line.strip(" \t>")
+            if len(closing) >= len(fence) and not closing.strip(fence[0]):
+                fence = None
+            continue
+        opening = FENCE.match(line)
+        if opening:
+            fence = opening.group(1)
+        else:
+            kept.append(CODE_SPAN.sub("", line))
+    return "\n".join(kept)
 
 
 def _entry_links(doc: Document, folder: str) -> set[str]:
     """Paths of the `.md` files of the base the body links to, relative to the folder of the base."""
-    body = CODE.sub("", doc.body)
-    base = posixpath.normpath(posixpath.join("/", folder)).rstrip("/") + "/"
+    body = _without_code(doc.body)
+    base = posixpath.normpath(folder)
     found = set()
     for target in INLINE_LINK.findall(body) + LINK_DEFINITION.findall(body):
         target = re.split(r"[#?]", target, maxsplit=1)[0]
         if ":" in target or target.startswith("/") or not target.endswith(".md"):
             continue
-        path = posixpath.normpath(base + target)
-        if path.startswith(base):
-            found.add(path.removeprefix(base))
+        path = posixpath.normpath(posixpath.join(base, target))
+        if base != "." and path.startswith(base + "/"):
+            found.add(path.removeprefix(base + "/"))
+        elif base == "." and not path.startswith("../"):
+            found.add(path)
     return found
 
 
@@ -95,8 +125,9 @@ def _check_references(root: Path, entries: list[Entry]) -> list[Result]:
 
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    env = {k: v for k, v in os.environ.items() if k not in GIT_REPOSITORY_VARIABLES}
     return subprocess.run(["git", "--literal-pathspecs", "-C", str(root), *args], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=False)
+                          encoding="utf-8", errors="replace", check=False, env=env)
 
 
 def _history_problem(root: Path) -> str | None:
@@ -121,10 +152,13 @@ def _changed(root: Path, since: str, name: str) -> bool:
 def _check_entry_age(root: Path, entry: Entry) -> Result | None:
     """Compare the referenced files with the later of the entry's commit and the entry's own last change."""
     commit = entry.doc.header["commit"]
-    if _git(root, "cat-file", "-e", f"{commit}^{{commit}}").returncode != 0:
+    if _git(root, "merge-base", "--is-ancestor", commit, "HEAD").returncode != 0:
         return not_run("CONF-K4", f"{entry.where}: commit {commit} is not in the history")
-    last_change = _git(root, "log", "-1", "--format=%H", "--", entry.where).stdout.strip()
     names = sorted({ref.rpartition(":")[0] for ref in entry.references})
+    untracked = [n for n in names if _git(root, "cat-file", "-e", f"HEAD:./{n}").returncode != 0]
+    if untracked:
+        return not_run("CONF-K4", f"{entry.where}: not committed in this repository: {', '.join(untracked)}")
+    last_change = _git(root, "rev-list", "-1", "HEAD", "--", entry.where).stdout.strip()  # empty: never committed
     try:
         changed = [n for n in names if _changed(root, commit, n) and (not last_change or _changed(root, last_change, n))]
     except RuntimeError as exc:
