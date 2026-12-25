@@ -2,8 +2,8 @@
 
 Which release of each plugin follows which version of the contract, the principles and the taxonomy. A row is added
 when an integration gate of the suite closes, in the same pull request that records it. Gates are numbered in order:
-I1 is the first. A release completed outside a gate has a row too, with no gate: its date is the release date, and
-the row does not say that a gate verified the releases together.
+I1 is the first. Rows with no gate list releases completed outside one, the current ones when the row was added: the
+date is the release date, and the row does not say that a gate verified the releases together.
 
 The coordinating plugin consumes the contract and declares none: its row has no contract version.
 
@@ -29,9 +29,9 @@ Contract 0.4, principles 0.5 and taxonomy 0.6 come with hub release 0.3.0. The r
 each of the five installs cleanly. Hub release 0.3.1 changes none of the three: a plugin pinned to 0.3.0 keeps
 passing.
 
-Contract 0.5 and taxonomy 0.7 come with hub release 0.4.0, principles unchanged. The four domain plugins follow them
-from the releases in the rows without a gate, and each of the five releases in those rows installs cleanly from
-scratch. filierai 0.5.1 works with plugins on contracts 0.4 and 0.5, and resolves eng-skills 0.15.0 on its own. A
+Contract 0.5 and taxonomy 0.7 come with hub release 0.4.0, principles unchanged. eng-skills follows them from 0.14.0,
+ops-skills, sec-skills and ui-skills from 0.3.0. Each of the five releases in the rows without a gate installs cleanly
+from scratch. filierai 0.5.1 works with plugins on contracts 0.4 and 0.5, and resolves eng-skills 0.15.0 on its own. A
 plugin on contract 0.4 stays pinned to 0.3.x.
 
 Hub release 0.4.1 changes none of the three versions: a plugin pinned to 0.4.0 keeps passing, and passes 0.4.1 with
