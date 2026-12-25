@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.4.1
+
+The taxonomy now matches the skills the plugins have released. Contract 0.5, principles 0.5 and taxonomy 0.7 keep
+their versions.
+
+- A plugin pinned to 0.4.0 has nothing to do. Moving its pin changes no declaration; regenerating `PRINCIPLES.md`
+  changes only its hub version.
+- A consumer that moves its pin regenerates its taxonomy copy: the front matter of 40 nodes changed, and a copy
+  generated from 0.4.0 fails `CONF-T2` against this release.
+
+Taxonomy 0.7:
+
+- `planned` is false for the 40 nodes that were waiting for a skill: each is now declared by the plugin and the skill
+  the node names. No planned node is left.
+- `architecture.evolution` is structural, in the category `public-contracts`: changing or removing something that
+  others use touches a public contract. 25 nodes are structural, 5 of them in `public-contracts`.
+- No node is added or retired, and no question, option, skip condition, plugin or skill changes. The version stays
+  0.7 because a declaration names the taxonomy version exactly and nothing a declaration refers to has changed.
+
+Compatibility table: rows for eng-skills 0.15.0, ui-skills 0.3.0, sec-skills 0.3.1, ops-skills 0.4.0 and filierai
+0.5.1. They were released outside an integration gate, so their Gate column is empty (`—`).
+
 ## 0.4.0
 
 Contract 0.5 and taxonomy 0.7. Principles stay at 0.5. A plugin moving to this release:
