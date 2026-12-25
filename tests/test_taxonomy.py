@@ -31,9 +31,9 @@ def test_counts(nodes):
     assert sum(n["level"] == 1 for n in nodes) == 11
     assert len(l2) == 73
     assert Counter(n["type"] for n in l2) == {"ABB": 59, "SBB": 14}
-    assert sum(n["structural"] for n in l2) == 24
+    assert sum(n["structural"] for n in l2) == 25
     assert Counter(n["plugin"] for n in l2) == {"eng-skills": 43, "ops-skills": 17, "sec-skills": 7, "ui-skills": 6}
-    assert sum(n["planned"] for n in l2) == 40
+    assert sum(n["planned"] for n in l2) == 0
 
 
 def test_every_second_level_node_names_its_skill(nodes):
@@ -196,7 +196,7 @@ def test_structural_nodes_and_categories(nodes):
     for n in nodes:
         assert n["structural"] == (n["structural_category"] is not None), n["id"]
     counts = Counter(n["structural_category"] for n in second_level(nodes))
-    assert counts == {None: 49, "transaction-boundaries": 6, "consistency-ordering": 6, "public-contracts": 4,
+    assert counts == {None: 48, "transaction-boundaries": 6, "consistency-ordering": 6, "public-contracts": 5,
                       "data-schema": 2, "security-authorization": 6}
 
 

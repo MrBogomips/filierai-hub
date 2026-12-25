@@ -54,7 +54,7 @@ decisions_register: data-modeling
 Generate the principles copy from the hub release you pin, and commit it:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.4.0 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.4.1 \
   filierai-hub generate principles --out PRINCIPLES.md
 ```
 
@@ -62,7 +62,7 @@ Run the checks in GitHub Actions:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: MrBogomips/filierai-hub@v0.4.0
+- uses: MrBogomips/filierai-hub@v0.4.1
   # with:
   #   root: .   # plugin root, relative to the workspace (default)
 ```
@@ -70,7 +70,7 @@ Run the checks in GitHub Actions:
 On any other CI:
 
 ```sh
-pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.4.0 \
+pipx run --spec git+https://github.com/MrBogomips/filierai-hub@v0.4.1 \
   filierai-hub check plugin --root .
 ```
 
@@ -86,7 +86,7 @@ strategy:
     plugin: [data-skills, writing-skills]
 steps:
   - uses: actions/checkout@v4
-  - uses: MrBogomips/filierai-hub@v0.4.0
+  - uses: MrBogomips/filierai-hub@v0.4.1
     with:
       root: plugins/${{ matrix.plugin }}
 ```
@@ -101,7 +101,7 @@ filierai-hub check taxonomy-copy --root . --path <folder>
 ```
 
 ```yaml
-- uses: MrBogomips/filierai-hub@v0.4.0
+- uses: MrBogomips/filierai-hub@v0.4.1
   with:
     mode: taxonomy-copy
     taxonomy-path: <folder>
@@ -119,7 +119,7 @@ filierai-hub check traces --root . --path traces
 ```
 
 ```yaml
-- uses: MrBogomips/filierai-hub@v0.4.0
+- uses: MrBogomips/filierai-hub@v0.4.1
   with:
     mode: traces
     traces-path: traces
@@ -137,7 +137,7 @@ filierai-hub check domain-kb --root .    # --path <folder> when it is not docs/d
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0    # the full history: without it, changes of the referenced code are not checked
-- uses: MrBogomips/filierai-hub@v0.4.0
+- uses: MrBogomips/filierai-hub@v0.4.1
   with:
     mode: domain-kb
     # domain-kb-path: docs/domain
@@ -172,7 +172,8 @@ filierai-hub check domain-kb --root .    # --path <folder> when it is not docs/d
 | `CONF-T1`, `T2` | a taxonomy copy declares this hub's taxonomy version and matches its nodes |
 
 A copy is compared without the line that carries the hub version, so a new hub release that leaves the principles or
-the taxonomy unchanged does not break existing copies.
+the taxonomy unchanged does not break existing copies. A release that corrects the content of nodes without changing
+the taxonomy version, as 0.4.1 does, asks a consumer to regenerate its taxonomy copy when it moves its pin.
 
 A capability check that fails on a skill and capability listed in `known_deviations` is reported as a known
 deviation (`KNOWN`), with the declared reason, and does not fail the run. The YAML output lists it under
